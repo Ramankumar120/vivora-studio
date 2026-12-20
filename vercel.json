@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install",
+  "framework": null,
+  "installCommand": "npm ci --include=dev --workspace=@vyora/shared-types --workspace=@vyora/web",
   "buildCommand": "npm run build --workspace=@vyora/shared-types && npm run build --workspace=@vyora/web",
   "outputDirectory": "apps/web/dist",
   "rewrites": [
