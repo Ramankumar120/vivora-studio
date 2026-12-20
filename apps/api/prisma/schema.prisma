@@ -1,0 +1,573 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminMembershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum SystemRoleKey {
+  OWNER
+  ADMIN
+  PROJECT_MANAGER
+  HR_MANAGER
+  FRONTEND_DEVELOPER
+  BACKEND_DEVELOPER
+  UI_UX_DESIGNER
+  CONTENT_MANAGER
+  CUSTOM_ROLE
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  IN_REVIEW
+  COMPLETED
+  ARCHIVED
+  ON_HOLD
+}
+
+enum InquiryStatus {
+  NEW
+  REVIEWING
+  DISCUSSION
+  PROPOSAL_SENT
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  REVIEWING
+  SHORTLISTED
+  SELECTED
+  REJECTED
+  ARCHIVED
+}
+
+enum CareerJobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  FREELANCE
+}
+
+enum WorkMode {
+  REMOTE
+  HYBRID
+  ONSITE
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ARCHIVED
+}
+
+enum PaymentStatus {
+  PENDING
+  INVOICED
+  PAID
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum MediaVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  googleSub    String?  @unique
+  name         String
+  avatarUrl    String?
+  emailVerified Boolean @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  lastLoginAt  DateTime?
+
+  membership      AdminMembership?
+  sessions        Session[]
+  trustedDevices  TrustedDevice[]
+  teamProfile     TeamMemberProfile?
+  managedProjects Project[]            @relation("ProjectManager")
+  assignments     ProjectAssignment[]
+  managedInquiries ClientInquiry[]     @relation("InquiryManager")
+  inquiryNotes    InquiryNote[]
+  uploadedMedia   MediaAsset[]
+  auditLogs       AuditLog[]           @relation("AuditActor")
+
+  @@index([email])
+}
+
+model Role {
+  id          String        @id @default(cuid())
+  key         SystemRoleKey
+  name        String        @unique
+  description String?
+  isSystem    Boolean       @default(false)
+  isProtected Boolean       @default(false)
+  permissions String[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  memberships AdminMembership[]
+}
+
+model AdminMembership {
+  id          String                @id @default(cuid())
+  userId      String                @unique
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleId      String
+  role        Role                  @relation(fields: [roleId], references: [id])
+  status      AdminMembershipStatus @default(INVITED)
+  customPermissions String[]        @default([])
+  invitedById String?
+  invitedAt   DateTime              @default(now())
+  activatedAt DateTime?
+  suspendedAt DateTime?
+  revokedAt   DateTime?
+  notes       String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  @@index([status])
+  @@index([roleId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  tokenHash    String   @unique
+  csrfSecret   String
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress    String?
+  userAgent    String?
+  deviceId     String?
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  lastActiveAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model TrustedDevice {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fingerprint String
+  label       String
+  lastUsedAt  DateTime @default(now())
+  revokedAt   DateTime?
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, fingerprint])
+}
+
+model StudioSettings {
+  id                  String   @id @default("singleton")
+  studioName          String   @default("VYORA Studio")
+  shortName           String   @default("VYORA")
+  tagline             String   @default("MAKE IDEAS MATTER.")
+  descriptor          String   @default("DESIGN · DEVELOPMENT · DIGITAL EXPERIENCES")
+  establishedYear     String   @default("2026")
+  logoAssetId         String?
+  logoUrl             String?
+  primaryColor        String   @default("#C5FF3D")
+  backgroundColor     String   @default("#070708")
+  textColor           String   @default("#F2F2ED")
+  mutedColor          String   @default("#94969C")
+  contactEmail        String?
+  contactPhone        String?
+  locationText        String?
+  socialLinks         Json     @default("{}")
+  seoTitle            String   @default("VYORA Studio — Independent Digital Creative Studio")
+  seoDescription      String   @default("MAKE IDEAS MATTER. Design, development, and futuristic digital experiences by VYORA Studio.")
+  announcementBanner  Json?
+  footerConfig        Json     @default("{}")
+  navigationLinks     Json     @default("[]")
+  emailSettings       Json     @default("{}")
+  updatedAt           DateTime @updatedAt
+}
+
+model SitePageContent {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  title          String
+  draftPayload   Json
+  publishedPayload Json?
+  isPublished    Boolean   @default(false)
+  version        Int       @default(1)
+  publishedAt    DateTime?
+  updatedById    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Service {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  title           String
+  subtitle        String?
+  description     String
+  deliverables    String[]
+  processSteps    Json          @default("[]")
+  startingPrice   Decimal?      @db.Decimal(12, 2)
+  currency        String        @default("USD")
+  customQuotation Boolean       @default(true)
+  displayOrder    Int           @default(0)
+  status          PublishStatus @default(DRAFT)
+  featured        Boolean       @default(false)
+  iconName        String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
+
+  @@index([status, displayOrder])
+}
+
+model TeamMemberProfile {
+  id               String   @id @default(cuid())
+  userId           String?  @unique
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name             String
+  roleTitle        String
+  department       String?
+  bio              String
+  avatarUrl        String?
+  skills           String[]
+  availability     String   @default("AVAILABLE")
+  socialLinks      Json     @default("{}")
+  isPublic         Boolean  @default(true)
+  isActive         Boolean  @default(true)
+  displayOrder     Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([isPublic, isActive, displayOrder])
+}
+
+model Project {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  name            String
+  clientName      String?
+  clientPublic    Boolean       @default(false)
+  industry        String?
+  category        String
+  summary         String
+  description     String
+  objectives      String?
+  outcomes        String?
+  scope           String?
+  deliverables    String[]
+  techStack       String[]
+  requiredSkills  String[]
+  caseStudy       String?
+  budget          Decimal?      @db.Decimal(12, 2)
+  currency        String        @default("USD")
+  timelineLabel   String?
+  startDate       DateTime?
+  deadline        DateTime?
+  completedAt     DateTime?
+  status          ProjectStatus @default(PLANNING)
+  isFeatured      Boolean       @default(false)
+  isPublic        Boolean       @default(false)
+  coverImageUrl   String?
+  galleryUrls     String[]      @default([])
+  videoUrl        String?
+  seoTitle        String?
+  seoDescription  String?
+  projectManagerId String?
+  projectManager  User?         @relation("ProjectManager", fields: [projectManagerId], references: [id], onDelete: SetNull)
+  sourceInquiryId String?       @unique
+  sourceInquiry   ClientInquiry? @relation("InquiryToProject", fields: [sourceInquiryId], references: [id], onDelete: SetNull)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
+
+  assignments     ProjectAssignment[]
+  timelineEvents  ProjectTimelineEvent[]
+  hiringOpenings  ProjectHiringOpening[]
+  paymentRecords  PaymentRecord[]
+
+  @@index([isPublic, isFeatured, status])
+  @@index([category])
+  @@index([projectManagerId])
+}
+
+model ProjectAssignment {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleInProject String
+  assignedAt  DateTime @default(now())
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model ProjectTimelineEvent {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  actorId     String?
+  eventType   String
+  message     String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([projectId, createdAt])
+}
+
+model ClientInquiry {
+  id                    String        @id @default(cuid())
+  referenceCode         String        @unique
+  fullName              String
+  email                 String
+  phone                 String?
+  company               String?
+  projectTitle          String
+  projectCategory       String
+  projectOverview       String
+  problemToSolve        String
+  projectObjectives     String
+  requiredFeatures      String[]
+  preferredTechnologies String[]      @default([])
+  referenceLinks        String[]      @default([])
+  expectedDeliverables  String[]      @default([])
+  estimatedBudget       Decimal?      @db.Decimal(12, 2)
+  quotedAmount          Decimal?      @db.Decimal(12, 2)
+  currency              String        @default("USD")
+  preferredStartDate    DateTime?
+  expectedDeadline      DateTime?
+  attachmentAssetIds    String[]      @default([])
+  additionalNotes       String?
+  privacyConsent        Boolean       @default(false)
+  status                InquiryStatus @default(NEW)
+  assignedManagerId     String?
+  assignedManager       User?         @relation("InquiryManager", fields: [assignedManagerId], references: [id], onDelete: SetNull)
+  ipHash                String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  deletedAt             DateTime?
+
+  notes                 InquiryNote[]
+  timeline              InquiryTimelineEvent[]
+  convertedProject      Project?      @relation("InquiryToProject")
+  paymentRecords        PaymentRecord[]
+
+  @@index([status, createdAt])
+  @@index([assignedManagerId])
+}
+
+model InquiryNote {
+  id        String        @id @default(cuid())
+  inquiryId String
+  inquiry   ClientInquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content   String
+  createdAt DateTime      @default(now())
+
+  @@index([inquiryId, createdAt])
+}
+
+model InquiryTimelineEvent {
+  id        String        @id @default(cuid())
+  inquiryId String
+  inquiry   ClientInquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  actorId   String?
+  fromStatus InquiryStatus?
+  toStatus  InquiryStatus
+  comment   String?
+  createdAt DateTime      @default(now())
+
+  @@index([inquiryId, createdAt])
+}
+
+model ProjectHiringOpening {
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  projectId        String
+  project          Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  roleTitle        String
+  description      String
+  responsibilities String[]
+  requiredSkills   String[]
+  experienceLevel  String
+  headcount        Int           @default(1)
+  durationLabel    String
+  compensation     String
+  workMode         WorkMode      @default(REMOTE)
+  deadline         DateTime?
+  status           PublishStatus @default(DRAFT)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  applications     ProjectHiringApplication[]
+
+  @@index([status, deadline])
+  @@index([projectId])
+}
+
+model ProjectHiringApplication {
+  id             String               @id @default(cuid())
+  openingId      String
+  opening        ProjectHiringOpening @relation(fields: [openingId], references: [id], onDelete: Cascade)
+  applicantName  String
+  applicantEmail String
+  phone          String?
+  portfolioUrl   String?
+  skills         String[]
+  availability   String
+  coverMessage   String?
+  resumeAssetId  String?
+  status         ApplicationStatus    @default(SUBMITTED)
+  internalNotes  String?
+  assignedToProject Boolean           @default(false)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@index([openingId, status])
+}
+
+model CareerOpening {
+  id                String        @id @default(cuid())
+  slug              String        @unique
+  title             String
+  department        String
+  description       String
+  responsibilities  String[]
+  requiredSkills    String[]
+  optionalSkills    String[]      @default([])
+  experienceLevel   String
+  compensationRange String?
+  jobType           CareerJobType @default(FULL_TIME)
+  workMode          WorkMode      @default(REMOTE)
+  locationText      String?
+  vacancies         Int           @default(1)
+  deadline          DateTime?
+  formConfig        Json          @default("{}")
+  status            PublishStatus @default(DRAFT)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  applications      CareerApplication[]
+
+  @@index([status, jobType])
+}
+
+model CareerApplication {
+  id             String            @id @default(cuid())
+  careerId       String
+  career         CareerOpening     @relation(fields: [careerId], references: [id], onDelete: Cascade)
+  applicantName  String
+  applicantEmail String
+  phone          String?
+  portfolioUrl   String?
+  linkedinUrl    String?
+  experienceYears Int?
+  coverLetter    String?
+  resumeAssetId  String?
+  extraAnswers   Json?
+  status         ApplicationStatus @default(SUBMITTED)
+  internalNotes  String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([careerId, status])
+}
+
+model MediaAsset {
+  id            String          @id @default(cuid())
+  filename      String
+  originalName  String
+  mimeType      String
+  sizeBytes     Int
+  storageDriver String          @default("local")
+  storageKey    String          @unique
+  publicUrl     String?
+  visibility    MediaVisibility @default(PRIVATE)
+  folder        String          @default("general")
+  altText       String?
+  uploadedById  String?
+  uploadedBy    User?           @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime        @default(now())
+
+  @@index([visibility, folder])
+}
+
+model PaymentRecord {
+  id             String        @id @default(cuid())
+  projectId      String?
+  project        Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  inquiryId      String?
+  inquiry        ClientInquiry? @relation(fields: [inquiryId], references: [id], onDelete: SetNull)
+  milestoneTitle String
+  invoiceRef     String        @unique
+  amount         Decimal       @db.Decimal(12, 2)
+  currency       String        @default("USD")
+  status         PaymentStatus @default(PENDING)
+  provider       String?
+  transactionRef String?
+  dueDate        DateTime?
+  paidAt         DateTime?
+  notes          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([projectId])
+  @@index([inquiryId])
+  @@index([status])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorEmail String?
+  action     String
+  targetType String
+  targetId   String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
+  @@index([action, createdAt])
+}
+
+model NotificationLog {
+  id         String   @id @default(cuid())
+  channel    String
+  recipient  String
+  subject    String
+  template   String
+  status     String
+  error      String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([status, createdAt])
+}

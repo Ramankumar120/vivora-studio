@@ -1,0 +1,70 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vyora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vyora_prod_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-vyora_studio}
+    volumes:
+      - vyora_prod_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vyora} -d ${POSTGRES_DB:-vyora_studio}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - vyora_prod_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    restart: always
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-vyora_minio}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-vyora_minio_password}
+    volumes:
+      - vyora_prod_minio:/data
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.api
+    restart: always
+    env_file: .env
+    command: ["sh", "-c", "npx --workspace=@vyora/api prisma migrate deploy && node apps/api/dist/scripts/seed.js && node apps/api/dist/main.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - vyora_prod_storage:/app/apps/api/storage
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.web
+    restart: always
+    environment:
+      API_UPSTREAM: api:4000
+    depends_on:
+      - api
+    ports:
+      - "${WEB_HOST_PORT:-8080}:80"
+
+volumes:
+  vyora_prod_pg:
+  vyora_prod_redis:
+  vyora_prod_minio:
+  vyora_prod_storage:

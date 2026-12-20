@@ -1,0 +1,36 @@
+{
+  "name": "vyora-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VYORA Studio — Independent Digital Creative Studio platform & integrated Admin Control Panel",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,green \"npm run dev --workspace=@vyora/api\" \"npm run dev --workspace=@vyora/web\"",
+    "dev:api": "npm run dev --workspace=@vyora/api",
+    "dev:web": "npm run dev --workspace=@vyora/web",
+    "build": "npm run build --workspace=@vyora/shared-types && npm run build --workspace=@vyora/api && npm run build --workspace=@vyora/web",
+    "build:shared": "npm run build --workspace=@vyora/shared-types",
+    "build:api": "npm run build --workspace=@vyora/api",
+    "build:web": "npm run build --workspace=@vyora/web",
+    "test": "npm run test --workspace=@vyora/api && npm run test --workspace=@vyora/web",
+    "test:api": "npm run test --workspace=@vyora/api",
+    "test:web": "npm run test --workspace=@vyora/web",
+    "prisma:generate": "npm run prisma:generate --workspace=@vyora/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace=@vyora/api",
+    "prisma:deploy": "npm run prisma:deploy --workspace=@vyora/api",
+    "prisma:seed": "npm run prisma:seed --workspace=@vyora/api",
+    "bootstrap:owner": "npm run bootstrap:owner --workspace=@vyora/api",
+    "lint": "npm run lint --workspace=@vyora/api && npm run lint --workspace=@vyora/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

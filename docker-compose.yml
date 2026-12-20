@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vyora-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vyora
+      POSTGRES_PASSWORD: vyora_dev_password
+      POSTGRES_DB: vyora_studio
+    ports:
+      - "5432:5432"
+    volumes:
+      - vyora_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vyora -d vyora_studio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: vyora-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - vyora_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: vyora-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: vyora_minio
+      MINIO_ROOT_PASSWORD: vyora_minio_password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - vyora_minio_data:/data
+
+volumes:
+  vyora_postgres_data:
+  vyora_redis_data:
+  vyora_minio_data:

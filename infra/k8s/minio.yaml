@@ -1,0 +1,133 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vyora-minio-pvc
+  namespace: vyora-studio
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vyora-minio
+  namespace: vyora-studio
+spec:
+  selector:
+    app: vyora-minio
+  ports:
+    - name: api
+      port: 9000
+      targetPort: 9000
+    - name: console
+      port: 9001
+      targetPort: 9001
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vyora-minio
+  namespace: vyora-studio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vyora-minio
+  template:
+    metadata:
+      labels:
+        app: vyora-minio
+    spec:
+      containers:
+        - name: minio
+          image: cgr.dev/chainguard/minio:latest
+          imagePullPolicy: IfNotPresent
+          args: ["server", "/data", "--console-address", ":9001"]
+          ports:
+            - containerPort: 9000
+            - containerPort: 9001
+          env:
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: vyora-secrets
+                  key: S3_ACCESS_KEY_ID
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: vyora-secrets
+                  key: S3_SECRET_ACCESS_KEY
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /minio/health/ready
+              port: 9000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: minio-data
+              mountPath: /data
+      volumes:
+        - name: minio-data
+          persistentVolumeClaim:
+            claimName: vyora-minio-pvc
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vyora-minio-init
+  namespace: vyora-studio
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: s3-bucket-init
+          image: vyora-studio-api:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: vyora-config
+            - secretRef:
+                name: vyora-secrets
+          command:
+            - node
+            - -e
+            - |
+              const { S3Client, HeadBucketCommand, CreateBucketCommand } = require('@aws-sdk/client-s3');
+              const s3 = new S3Client({
+                region: process.env.S3_REGION || 'us-east-1',
+                endpoint: process.env.S3_ENDPOINT,
+                forcePathStyle: true,
+                credentials: {
+                  accessKeyId: process.env.S3_ACCESS_KEY_ID,
+                  secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
+                },
+              });
+              (async () => {
+                const bucket = process.env.S3_BUCKET || 'vyora-studio-media';
+                for (let i = 0; i < 20; i++) {
+                  try {
+                    await s3.send(new HeadBucketCommand({ Bucket: bucket }));
+                    console.log('Bucket exists:', bucket);
+                    return;
+                  } catch (err) {
+                    if (err && (err.$metadata?.httpStatusCode === 404 || err.name === 'NotFound')) {
+                      await s3.send(new CreateBucketCommand({ Bucket: bucket }));
+                      console.log('Created bucket:', bucket);
+                      return;
+                    }
+                    await new Promise((r) => setTimeout(r, 2000));
+                  }
+                }
+                throw new Error('Timed out creating bucket');
+              })().catch((e) => { console.error(e); process.exit(1); });
