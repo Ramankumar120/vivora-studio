@@ -5,13 +5,22 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 COPY packages/shared-types/package.json ./packages/shared-types/
 COPY apps/api/package.json ./apps/api/
+COPY apps/web/package.json ./apps/web/
 
-RUN npm ci --workspace=@vyora/shared-types --workspace=@vyora/api
+RUN npm ci --include=dev --workspace=@vyora/shared-types --workspace=@vyora/api --workspace=@vyora/web
 
 COPY packages/shared-types ./packages/shared-types
 COPY apps/api ./apps/api
+COPY apps/web ./apps/web
 
-RUN npm run build --workspace=@vyora/shared-types && npm run prisma:generate --workspace=@vyora/api && npm run build --workspace=@vyora/api && mkdir -p /app/apps/api/node_modules
+ARG VITE_API_BASE_URL=/api/v1
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+
+RUN npm run build --workspace=@vyora/shared-types && \
+    npm run prisma:generate --workspace=@vyora/api && \
+    npm run build --workspace=@vyora/api && \
+    npm run build --workspace=@vyora/web && \
+    mkdir -p /app/apps/api/node_modules
 
 # Runtime stage
 FROM node:22-alpine AS runner
@@ -26,6 +35,7 @@ COPY --from=builder /app/apps/api/package.json ./apps/api/
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
 COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
 COPY --from=builder /app/apps/api/node_modules ./apps/api/node_modules
+COPY --from=builder /app/apps/web/dist ./apps/web/dist
 COPY scripts/start-render-api.sh ./scripts/start-render-api.sh
 
 RUN sed -i 's/\r$//' ./scripts/start-render-api.sh && chmod +x ./scripts/start-render-api.sh && mkdir -p /app/apps/api/storage && addgroup -S vyora && adduser -S vyora -G vyora && chown -R vyora:vyora /app/apps/api/storage
