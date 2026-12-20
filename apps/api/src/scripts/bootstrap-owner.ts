@@ -16,6 +16,18 @@ async function bootstrapOwner() {
   const prisma = new PrismaClient();
 
   try {
+    const existing = await prisma.user.findUnique({
+      where: { email: ownerEmail },
+      include: { membership: { include: { role: true } } },
+    });
+    if (
+      existing?.membership?.status === AdminMembershipStatus.ACTIVE &&
+      existing.membership.role.key === 'OWNER'
+    ) {
+      console.log(`Owner ${ownerEmail} is already active (membership ${existing.membership.id}).`);
+      return;
+    }
+
     const result = await prisma.$transaction(async (tx) => {
       const ownerRole = await tx.role.upsert({
         where: { name: 'Studio Owner' },
