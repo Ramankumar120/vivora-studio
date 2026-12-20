@@ -7,7 +7,7 @@ services:
     dockerContext: .
     plan: free
     healthCheckPath: /api/v1/health
-    dockerCommand: sh -c "npx --workspace=@vyora/api prisma migrate deploy && node apps/api/dist/scripts/seed.js && node apps/api/dist/main.js"
+    dockerCommand: sh scripts/start-render-api.sh
     envVars:
       - key: NODE_ENV
         value: production
