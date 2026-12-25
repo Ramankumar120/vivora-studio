@@ -147,81 +147,104 @@ const SYSTEM_ROLES_SEED: Array<{
 ];
 
 const DEFAULT_HOME_CONTENT = {
+  layoutVersion: 'v2',
   hero: {
-    eyebrow: 'VYORA® · INDEPENDENT DIGITAL CREATIVE STUDIO · EST. 2026',
-    headlineLine1: 'DESIGNING FUTURES',
-    headlineLine2: 'THAT MOVE CULTURE.',
+    eyebrow: 'VYORA® · WEBSITES · APPS · VIDEO · EST. 2026',
+    headlineLine1: 'We Build Websites, Apps & Visuals',
+    headlineLine2: 'That Make Brands',
+    headlineAccent: 'Stand Out.',
     tagline: 'MAKE IDEAS MATTER.',
     subheadline:
-      'VYORA Studio crafts cinematic web platforms, interactive 3D worlds, and resilient full-stack digital products for ambitious brands.',
+      'VYORA Studio crafts modern & 3D websites, full-stack web & mobile applications, and high-retention video edits — engineered cleanly so your business looks sharp and converts.',
     primaryCtaLabel: 'Start a Project',
     primaryCtaTo: '/project-inquiry',
-    secondaryCtaLabel: 'Explore Selected Work',
+    secondaryCtaLabel: 'Explore Our Work',
     secondaryCtaTo: '/work',
+    tertiaryCtaLabel: 'Join Our Team',
+    tertiaryCtaTo: '/join-studio',
+    craftPillars: [
+      { code: '01', label: 'WEBSITE DEVELOPMENT', title: 'Modern, 3D & Full-Stack Sites' },
+      { code: '02', label: 'APP DEVELOPMENT', title: 'Web Apps, SaaS & Mobile Products' },
+      { code: '03', label: 'VIDEO EDITING', title: 'Reels, Launches & Motion Graphics' },
+    ],
   },
   intro: {
-    label: '01 / STUDIO MANIFESTO',
-    heading: 'Where spatial storytelling meets production engineering.',
-    body: 'We operate as a focused multidisciplinary collective across brand architecture, WebGL motion systems, and scalable product engineering. Every engagement is architected from first principles—zero templates, measurable velocity.',
+    label: '01 / WHO WE ARE',
+    heading: 'One studio uniting web engineering, app development, and cinematic video.',
+    body: 'Most founders have to juggle three separate freelancers for their website, app, and launch videos. VYORA Studio brings modern web design, production software engineering, and crisp post-production together under one accountable team.',
   },
   stats: [
-    { label: 'Disciplines Integrated', value: '04', visible: true },
-    { label: 'Engineering Standard', value: '100%', visible: true },
-    { label: 'Studio Architecture', value: '2026', visible: true },
-    { label: 'Global Delivery', value: '24/7', visible: true },
+    { label: 'Core Studio Pillars', value: '03', visible: true },
+    { label: 'Custom Code & Craft', value: '100%', visible: true },
+    { label: 'Inquiry Response', value: '<24h', visible: true },
+    { label: 'Founded & Active', value: '2026', visible: true },
   ],
   sectionsVisibility: {
     hero: true,
     intro: true,
     services: true,
     featuredProjects: true,
+    pricing: true,
+    approach: true,
+    whyVyora: true,
     stats: true,
     teamPreview: true,
     ctaBanner: true,
   },
-  sectionOrder: ['hero', 'intro', 'stats', 'services', 'featuredProjects', 'teamPreview', 'ctaBanner'],
+  sectionOrder: [
+    'hero',
+    'intro',
+    'stats',
+    'services',
+    'featuredProjects',
+    'pricing',
+    'approach',
+    'whyVyora',
+    'teamPreview',
+    'ctaBanner',
+  ],
   ctaBanner: {
-    eyebrow: 'READY TO BUILD?',
+    eyebrow: 'READY TO LAUNCH?',
     heading: 'MAKE IDEAS MATTER.',
-    body: 'Share your product vision, timeline, and objectives. Our creative directors and principal engineers will scope an actionable roadmap.',
+    body: 'Need a modern or 3D website, a custom web/mobile app, or sharp video editing? Tell us what you want to build and we will reply with a clear scope and quote.',
     buttonLabel: 'Submit Project Inquiry',
     buttonTo: '/project-inquiry',
   },
 };
 
 const DEFAULT_ABOUT_CONTENT = {
-  heroTitle: 'WE ARCHITECT DIGITAL EXPERIENCES THAT COMMAND ATTENTION.',
+  heroTitle: 'WE BUILD WEBSITES, APPS & VISUAL STORIES THAT MAKE BRANDS UNFORGETTABLE.',
   heroSubtitle:
-    'VYORA Studio is an independent digital creative studio uniting spatial design, interaction craft, and modern software engineering.',
-  storyTitle: 'OUR STORY',
+    'VYORA Studio is an independent digital creative studio uniting modern & 3D web development, full-stack application engineering, and crisp video editing.',
+  storyTitle: 'WHO WE ARE',
   storyBody:
-    'Founded in 2026, VYORA Studio was built to bridge the divide between experimental creative direction and dependable production engineering.',
+    'Founded in 2026, VYORA Studio removes the friction of hiring disconnected agencies. Founders and teams come to us when they need their website, application, and launch videos crafted with one unified creative standard.',
   visionTitle: 'VISION',
   visionBody:
-    'To set a benchmark for independent digital studios where kinetic aesthetics, 3D web craft, and enterprise-grade engineering operate as one cohesive discipline.',
+    'To become the most dependable creative engineering partner for ambitious startups and creators — combining expressive modern & 3D design with fast, scalable production code.',
   missionTitle: 'MISSION',
   missionBody:
-    'MAKE IDEAS MATTER. We partner with founders, cultural institutions, and forward-thinking product teams to turn ambitious concepts into enduring digital flagships.',
+    'MAKE IDEAS MATTER. We translate raw product ideas into responsive websites, reliable web & mobile apps, and high-retention visual edits that win real customers.',
   values: [
     {
       code: '01',
-      title: 'ORIGINALITY OVER IMITATION',
-      description: 'Every visual system, motion curve, and architecture is authored specifically for the problem at hand.',
+      title: 'CLARITY FIRST, ZERO NOISE',
+      description: 'Visitors should understand what your brand does within seconds on both mobile and desktop.',
     },
     {
       code: '02',
-      title: 'PRECISION AT EVERY LAYER',
-      description: 'From GPU shader performance to relational database integrity, craftsmanship lives in the details.',
+      title: 'PRODUCTION ENGINEERING',
+      description: 'Type-safe APIs, relational databases, and fast frontends built for real-world traffic.',
     },
     {
       code: '03',
-      title: 'TRANSPARENT COLLABORATION',
-      description: 'Clear scopes, measurable milestones, and direct access to the people building your product.',
+      title: 'CODE + MOTION COHESION',
+      description: 'Your product interface, 3D showcases, and promo videos share one unmistakable visual language.',
     },
     {
       code: '04',
-      title: 'PERFORMANCE AS A FEATURE',
-      description: 'Cinematic experiences should still load fast, adapt gracefully across devices, and respect accessibility.',
+      title: 'OWNER CONTROL WITHOUT CODE',
+      description: 'Every flagship platform includes an intuitive Admin Panel so your team can update content anytime.',
     },
   ],
 };
@@ -396,48 +419,76 @@ export async function runSeed() {
     ];
 
     for (const page of cmsPages) {
-      await prisma.sitePageContent.upsert({
-        where: { slug: page.slug },
-        update: {},
-        create: { ...page, publishedAt: new Date() },
-      });
+      const existing = await prisma.sitePageContent.findUnique({ where: { slug: page.slug } });
+      if (!existing) {
+        await prisma.sitePageContent.create({
+          data: { ...page, publishedAt: new Date() },
+        });
+      } else if (page.slug === 'home') {
+        const pub = existing.publishedPayload as Record<string, any> | null;
+        const hero = (pub?.hero || {}) as Record<string, any>;
+        if (hero.headlineLine1 === 'DESIGNING FUTURES' && !pub?.layoutVersion) {
+          await prisma.sitePageContent.update({
+            where: { slug: 'home' },
+            data: {
+              draftPayload: DEFAULT_HOME_CONTENT,
+              publishedPayload: DEFAULT_HOME_CONTENT,
+              publishedAt: new Date(),
+            },
+          });
+        }
+      } else if (page.slug === 'about') {
+        const pub = existing.publishedPayload as Record<string, any> | null;
+        if (pub?.heroTitle === 'WE ARCHITECT DIGITAL EXPERIENCES THAT COMMAND ATTENTION.') {
+          await prisma.sitePageContent.update({
+            where: { slug: 'about' },
+            data: {
+              draftPayload: DEFAULT_ABOUT_CONTENT,
+              publishedPayload: DEFAULT_ABOUT_CONTENT,
+              publishedAt: new Date(),
+            },
+          });
+        }
+      }
     }
 
     const servicesSeed = [
       {
         slug: 'brand-experience-direction',
-        title: 'Creative Direction & Digital Brand Systems',
-        subtitle: 'Visual architecture for category-defining brands',
+        legacyTitle: 'Creative Direction & Digital Brand Systems',
+        title: 'Modern & Responsive Website Development',
+        subtitle: 'Landing pages, business websites & conversion UI',
         description:
-          'We build kinetic brand identities, typographic systems, and expressive art direction engineered specifically for interactive digital flagships.',
-        deliverables: ['Visual Identity System', 'Interactive Design Language', 'Motion Choreography', 'Design Tokens'],
+          'Custom-designed, fast-loading websites tailored for startups, creators, and growing companies — built cleanly for both mobile phones and wide desktops with zero generic templates.',
+        deliverables: ['Custom Responsive UI', 'Mobile-First Speed', 'SEO & Metadata Setup', 'Contact & Lead Forms'],
         processSteps: [
-          { step: '01', title: 'Discovery & Positioning', detail: 'Audit category conventions and define sharp visual territory.' },
-          { step: '02', title: 'Kinetic Prototyping', detail: 'Validate typography, contrast, and motion language in live browser prototypes.' },
-          { step: '03', title: 'System Handoff', detail: 'Deliver production Figma tokens and reusable interactive primitives.' },
+          { step: '01', title: 'Discovery & Positioning', detail: 'Clarify your offer, target client, and visual direction.' },
+          { step: '02', title: 'Design & Wireframes', detail: 'Author custom layouts, typography, and motion beats.' },
+          { step: '03', title: 'Build & Launch', detail: 'Ship fast production code with analytics and full ownership.' },
         ],
-        startingPrice: 12000,
-        currency: 'USD',
+        startingPrice: 18000,
+        currency: 'INR',
         customQuotation: true,
         displayOrder: 1,
         status: PublishStatus.PUBLISHED,
         featured: true,
-        iconName: 'Sparkles',
+        iconName: 'Code2',
       },
       {
         slug: 'interactive-3d-web-platforms',
-        title: 'Interactive 3D & Flagship Web Platforms',
-        subtitle: 'WebGL, GSAP choreography & editorial experiences',
+        legacyTitle: 'Interactive 3D & Flagship Web Platforms',
+        title: 'Interactive 3D & Flagship Web + CMS Platforms',
+        subtitle: 'Three.js visuals, GSAP motion & integrated Admin CMS',
         description:
-          'Cinematic marketing flagships, product launches, and interactive storytelling powered by Three.js, React Three Fiber, and GPU-conscious motion.',
-        deliverables: ['Custom 3D Scenes & Shaders', 'Scroll-Driven Narratives', 'Responsive Fallbacks', 'Core Web Vitals Optimization'],
+          'Stand-out interactive websites combining lightweight WebGL / GSAP motion with a full Admin Panel so your team can update text, projects, and pricing without touching code.',
+        deliverables: ['Custom 3D & Motion Choreography', 'Integrated Admin CMS Panel', 'Dynamic Project & Service Pages', 'Core Web Vitals Optimization'],
         processSteps: [
-          { step: '01', title: 'Spatial Storyboarding', detail: 'Map scroll beats, camera trajectories, and interaction states.' },
-          { step: '02', title: 'Shader & Scene Engineering', detail: 'Build lightweight real-time 3D assets with reduced-motion fallbacks.' },
-          { step: '03', title: 'Performance Tuning', detail: 'Profile frame budgets across desktop and mobile hardware.' },
+          { step: '01', title: 'Spatial Storyboarding', detail: 'Plan scroll beats, interactive sections, and mobile responsiveness.' },
+          { step: '02', title: '3D & CMS Engineering', detail: 'Build responsive Three.js/GSAP visuals connected to PostgreSQL CMS.' },
+          { step: '03', title: 'Device QA & Tuning', detail: 'Verify smooth rendering across phones, tablets, and desktops.' },
         ],
-        startingPrice: 18000,
-        currency: 'USD',
+        startingPrice: 45000,
+        currency: 'INR',
         customQuotation: true,
         displayOrder: 2,
         status: PublishStatus.PUBLISHED,
@@ -446,32 +497,59 @@ export async function runSeed() {
       },
       {
         slug: 'full-stack-product-engineering',
-        title: 'Full-Stack Product & Platform Engineering',
-        subtitle: 'Resilient TypeScript architectures built to scale',
+        legacyTitle: 'Full-Stack Product & Platform Engineering',
+        title: 'Web & Mobile Application Development',
+        subtitle: 'SaaS dashboards, client portals & scalable apps',
         description:
-          'End-to-end web applications, custom CMS platforms, secure APIs, and data-intensive interfaces built with modern TypeScript, React, NestJS, and PostgreSQL.',
-        deliverables: ['System Architecture', 'API & Database Design', 'Admin Control Panels', 'Automated QA & CI/CD'],
+          'End-to-end web and mobile applications built with TypeScript, React, NestJS, and PostgreSQL — featuring Google OAuth/auth, role permissions, file uploads, and API integrations.',
+        deliverables: ['System & DB Architecture', 'Auth, RBAC & Dashboards', 'Cloud Media & Emails', 'Automated Tests & CI/CD'],
         processSteps: [
-          { step: '01', title: 'Architecture Blueprint', detail: 'Define domain boundaries, security controls, and data models.' },
-          { step: '02', title: 'Iterative Sprints', detail: 'Ship tested vertical slices with integrated security and observability.' },
-          { step: '03', title: 'Production Hardening', detail: 'Load checks, caching strategy, and zero-downtime deployment.' },
+          { step: '01', title: 'Architecture Blueprint', detail: 'Define user roles, security boundaries, and API contracts.' },
+          { step: '02', title: 'Iterative Sprints', detail: 'Ship tested vertical slices with transparent weekly demos.' },
+          { step: '03', title: 'Production Hardening', detail: 'Health probes, caching, Docker/cloud deploy, and handover.' },
         ],
-        startingPrice: 25000,
-        currency: 'USD',
+        startingPrice: 85000,
+        currency: 'INR',
         customQuotation: true,
         displayOrder: 3,
         status: PublishStatus.PUBLISHED,
         featured: true,
         iconName: 'Cpu',
       },
+      {
+        slug: 'video-editing-motion-production',
+        legacyTitle: '',
+        title: 'Video Editing & Motion Graphics',
+        subtitle: 'Reels, YouTube edits & SaaS product launch films',
+        description:
+          'Retention-focused video editing crafted to match your digital brand — from crisp Instagram Reels and YouTube Shorts to animated app walkthroughs and product launch promos.',
+        deliverables: ['Reels & Shorts Packs', 'Product Launch Films', 'Motion Typography & UI Mockups', 'Sound Design & Color Grade'],
+        processSteps: [
+          { step: '01', title: 'Brief & Footage Review', detail: 'Align on hook, pacing, music mood, and target platform aspect ratios.' },
+          { step: '02', title: 'Cut & Motion Pass', detail: 'Assemble rough cut, kinetic captions, UI animations, and SFX.' },
+          { step: '03', title: 'Polish & Delivery', detail: 'Apply color grade, incorporate revisions, and deliver crisp 4K/vertical masters.' },
+        ],
+        startingPrice: 8000,
+        currency: 'INR',
+        customQuotation: true,
+        displayOrder: 4,
+        status: PublishStatus.PUBLISHED,
+        featured: true,
+        iconName: 'Clapperboard',
+      },
     ];
 
     for (const service of servicesSeed) {
-      await prisma.service.upsert({
-        where: { slug: service.slug },
-        update: {},
-        create: service,
-      });
+      const { legacyTitle, ...serviceData } = service;
+      const existing = await prisma.service.findUnique({ where: { slug: serviceData.slug } });
+      if (!existing) {
+        await prisma.service.create({ data: serviceData });
+      } else if (legacyTitle && existing.title === legacyTitle) {
+        await prisma.service.update({
+          where: { slug: serviceData.slug },
+          data: serviceData,
+        });
+      }
     }
 
     const projectsSeed = [

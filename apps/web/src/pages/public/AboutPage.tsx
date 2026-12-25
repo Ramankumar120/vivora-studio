@@ -16,28 +16,38 @@ interface AboutPayload {
 }
 
 const FALLBACK_ABOUT: AboutPayload = {
-  heroTitle: 'WE ARCHITECT DIGITAL EXPERIENCES THAT COMMAND ATTENTION.',
+  heroTitle: 'WE BUILD WEBSITES, APPS & VISUAL STORIES THAT MAKE BRANDS UNFORGETTABLE.',
   heroSubtitle:
-    'VYORA Studio is an independent digital creative studio uniting spatial design, interaction craft, and modern software engineering.',
-  storyTitle: 'OUR STORY',
+    'VYORA Studio is an independent digital creative studio uniting modern & 3D web development, full-stack application engineering, and crisp video editing.',
+  storyTitle: 'WHO WE ARE',
   storyBody:
-    'Founded in 2026, VYORA Studio bridges experimental creative direction and dependable production engineering.',
+    'Founded in 2026, VYORA Studio removes the friction of hiring disconnected agencies. Founders and teams come to us when they need their website, application, and launch videos crafted with one unified creative standard.',
   visionTitle: 'VISION',
   visionBody:
-    'To set a benchmark for independent digital studios where kinetic aesthetics, 3D web craft, and enterprise-grade engineering operate as one cohesive discipline.',
+    'To become the most dependable creative engineering partner for ambitious startups and creators — combining expressive modern & 3D design with fast, scalable production code.',
   missionTitle: 'MISSION',
   missionBody:
-    'MAKE IDEAS MATTER. We turn ambitious concepts into enduring digital flagships.',
+    'MAKE IDEAS MATTER. We translate raw product ideas into responsive websites, reliable web & mobile apps, and high-retention visual edits that win real customers.',
   values: [
     {
       code: '01',
-      title: 'ORIGINALITY OVER IMITATION',
-      description: 'Every visual system and software architecture is authored specifically for the problem.',
+      title: 'CLARITY FIRST, ZERO NOISE',
+      description: 'Visitors should understand what your brand does within seconds on both mobile and desktop.',
     },
     {
       code: '02',
-      title: 'PRECISION AT EVERY LAYER',
-      description: 'Craftsmanship lives in shader frame budgets, typography, and relational data integrity alike.',
+      title: 'PRODUCTION ENGINEERING',
+      description: 'Type-safe APIs, relational databases, and fast frontends built for real-world traffic.',
+    },
+    {
+      code: '03',
+      title: 'CODE + MOTION COHESION',
+      description: 'Your product interface, 3D showcases, and promo videos share one unmistakable visual language.',
+    },
+    {
+      code: '04',
+      title: 'OWNER CONTROL WITHOUT CODE',
+      description: 'Every flagship platform includes an intuitive Admin Panel so your team can update content anytime.',
     },
   ],
 };
@@ -48,38 +58,42 @@ export const AboutPage: React.FC = () => {
   useEffect(() => {
     apiRequest<{ payload: AboutPayload }>('/public/pages/about')
       .then((res) => {
-        if (res?.payload) setContent({ ...FALLBACK_ABOUT, ...res.payload });
+        if (res?.payload) {
+          const isLegacy =
+            res.payload.heroTitle === 'WE ARCHITECT DIGITAL EXPERIENCES THAT COMMAND ATTENTION.';
+          setContent(isLegacy ? FALLBACK_ABOUT : { ...FALLBACK_ABOUT, ...res.payload });
+        }
       })
       .catch(() => undefined);
   }, []);
 
   return (
-    <div className="vyora-grid-bg">
-      <section className="mx-auto max-w-7xl px-6 py-24 space-y-16">
-        <div className="max-w-4xl space-y-6">
+    <div className="vyora-grid-bg overflow-x-hidden">
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 space-y-14 sm:space-y-16">
+        <div className="max-w-4xl space-y-5 sm:space-y-6">
           <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF3D]">
             ABOUT VYORA STUDIO · EST. 2026
           </div>
-          <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.02]">
+          <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.05]">
             {content.heroTitle}
           </h1>
-          <p className="text-lg text-[#94969C] leading-relaxed">{content.heroSubtitle}</p>
+          <p className="text-base sm:text-lg text-[#94969C] leading-relaxed">{content.heroSubtitle}</p>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6">
-          <div className="rounded-2xl border border-[#23262C] bg-[#101113] p-8 space-y-4">
+          <div className="rounded-2xl border border-[#23262C] bg-[#101113] p-6 sm:p-8 space-y-4">
             <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#C5FF3D]">
               {content.storyTitle}
             </div>
             <p className="text-sm text-[#D4D6DC] leading-relaxed">{content.storyBody}</p>
           </div>
-          <div className="rounded-2xl border border-[#23262C] bg-[#101113] p-8 space-y-4">
+          <div className="rounded-2xl border border-[#23262C] bg-[#101113] p-6 sm:p-8 space-y-4">
             <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#C5FF3D]">
               {content.visionTitle}
             </div>
             <p className="text-sm text-[#D4D6DC] leading-relaxed">{content.visionBody}</p>
           </div>
-          <div className="rounded-2xl border border-[#23262C] bg-[#101113] p-8 space-y-4">
+          <div className="rounded-2xl border border-[#23262C] bg-[#101113] p-6 sm:p-8 space-y-4">
             <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#C5FF3D]">
               {content.missionTitle}
             </div>
@@ -93,7 +107,7 @@ export const AboutPage: React.FC = () => {
           </div>
           <div className="grid md:grid-cols-2 gap-6">
             {content.values.map((v) => (
-              <div key={v.code} className="rounded-2xl border border-[#23262C] bg-[#0B0C0E] p-8 space-y-3">
+              <div key={v.code} className="rounded-2xl border border-[#23262C] bg-[#0B0C0E] p-6 sm:p-8 space-y-3">
                 <div className="font-mono text-xs text-[#C5FF3D]">{v.code}</div>
                 <h2 className="font-display text-xl font-semibold">{v.title}</h2>
                 <p className="text-sm text-[#94969C] leading-relaxed">{v.description}</p>
@@ -102,16 +116,16 @@ export const AboutPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-4 pt-4">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-4 pt-4">
           <Link
-            to="/team"
-            className="inline-flex items-center gap-2 rounded-full bg-[#C5FF3D] px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#070708]"
+            to="/services"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#C5FF3D] px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#070708]"
           >
-            Explore Our Team <ArrowUpRight className="h-4 w-4" />
+            Explore Services &amp; Pricing <ArrowUpRight className="h-4 w-4" />
           </Link>
           <Link
             to="/project-inquiry"
-            className="inline-flex items-center gap-2 rounded-full border border-[#23262C] px-7 py-3.5 font-mono text-xs uppercase tracking-[0.16em] text-[#F2F2ED] hover:border-[#C5FF3D]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-[#23262C] px-7 py-3.5 font-mono text-xs uppercase tracking-[0.16em] text-[#F2F2ED] hover:border-[#C5FF3D]"
           >
             Start a Project
           </Link>

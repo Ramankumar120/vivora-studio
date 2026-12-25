@@ -16,9 +16,32 @@ interface ServiceRecord {
   customQuotation: boolean;
 }
 
+const formatDisplayPrice = (
+  price: string | number | null,
+  sourceCurrency: string,
+  displayCurrency: 'INR' | 'USD',
+): string => {
+  if (price === null || price === undefined || price === '') return 'Custom Quotation';
+  const numeric = Number(price);
+  if (Number.isNaN(numeric) || numeric <= 0) return 'Custom Quotation';
+
+  const normalizedSource = (sourceCurrency || 'INR').toUpperCase();
+  let converted = numeric;
+  if (normalizedSource === 'USD' && displayCurrency === 'INR') {
+    converted = Math.round((numeric * 84) / 500) * 500;
+  } else if (normalizedSource === 'INR' && displayCurrency === 'USD') {
+    converted = Math.max(49, Math.round(numeric / 84));
+  }
+
+  return displayCurrency === 'INR'
+    ? `Starting from ₹${converted.toLocaleString('en-IN')}`
+    : `Starting from $${converted.toLocaleString('en-US')}`;
+};
+
 export const ServicesPage: React.FC = () => {
   const [services, setServices] = useState<ServiceRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [displayCurrency, setDisplayCurrency] = useState<'INR' | 'USD'>('INR');
 
   useEffect(() => {
     apiRequest<ServiceRecord[]>('/public/services')
@@ -28,18 +51,46 @@ export const ServicesPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="vyora-grid-bg">
-      <section className="mx-auto max-w-7xl px-6 py-24 space-y-14">
-        <div className="max-w-3xl space-y-4">
-          <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF3D]">
-            SERVICES & CAPABILITIES
+    <div className="vyora-grid-bg overflow-x-hidden">
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 space-y-12 sm:space-y-14">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="max-w-3xl space-y-4">
+            <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF3D]">
+              SERVICES &amp; CAPABILITIES
+            </div>
+            <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.04]">
+              Websites, Apps &amp; Video Production
+            </h1>
+            <p className="text-[#94969C] text-base sm:text-lg leading-relaxed">
+              Every engagement is scoped cleanly around your goals — from modern 3D websites and
+              full-stack web/mobile applications to launch video editing.
+            </p>
           </div>
-          <h1 className="font-display text-4xl sm:text-6xl font-bold">
-            Integrated Design & Engineering
-          </h1>
-          <p className="text-[#94969C] text-lg">
-            Every engagement is custom-scoped around product goals, technical complexity, and measurable launch timelines.
-          </p>
+
+          <div className="inline-flex self-start lg:self-auto rounded-full border border-[#23262C] bg-[#101113] p-1">
+            <button
+              type="button"
+              onClick={() => setDisplayCurrency('INR')}
+              className={`rounded-full px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
+                displayCurrency === 'INR'
+                  ? 'bg-[#C5FF3D] text-[#070708] font-semibold'
+                  : 'text-[#94969C] hover:text-[#F2F2ED]'
+              }`}
+            >
+              INR ₹
+            </button>
+            <button
+              type="button"
+              onClick={() => setDisplayCurrency('USD')}
+              className={`rounded-full px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
+                displayCurrency === 'USD'
+                  ? 'bg-[#C5FF3D] text-[#070708] font-semibold'
+                  : 'text-[#94969C] hover:text-[#F2F2ED]'
+              }`}
+            >
+              USD $
+            </button>
+          </div>
         </div>
 
         {loading ? (
@@ -55,11 +106,11 @@ export const ServicesPage: React.FC = () => {
             {services.map((service, idx) => (
               <div
                 key={service.id}
-                className="rounded-3xl border border-[#23262C] bg-[#101113] p-8 sm:p-10 grid lg:grid-cols-12 gap-8"
+                className="rounded-3xl border border-[#23262C] bg-[#101113] p-6 sm:p-10 grid lg:grid-cols-12 gap-8"
               >
                 <div className="lg:col-span-5 space-y-4">
                   <div className="font-mono text-xs text-[#C5FF3D]">0{idx + 1}</div>
-                  <h2 className="font-display text-3xl font-bold">{service.title}</h2>
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold">{service.title}</h2>
                   {service.subtitle && (
                     <p className="font-mono text-xs uppercase tracking-wider text-[#94969C]">
                       {service.subtitle}
@@ -67,17 +118,19 @@ export const ServicesPage: React.FC = () => {
                   )}
                   <p className="text-sm text-[#D4D6DC] leading-relaxed">{service.description}</p>
                   <div className="pt-2">
-                    <div className="font-mono text-xs text-[#94969C]">
-                      {service.startingPrice
-                        ? `Starting from ${service.currency} ${Number(service.startingPrice).toLocaleString()}`
-                        : 'Custom Quotation'}
-                      {service.customQuotation ? ' · Custom Scope Available' : ''}
+                    <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#23262C] bg-[#070708] px-4 py-1.5 font-mono text-xs text-[#C5FF3D]">
+                      <span>
+                        {formatDisplayPrice(service.startingPrice, service.currency, displayCurrency)}
+                      </span>
+                      {service.customQuotation && (
+                        <span className="text-[#94969C]">· Custom Scope Available</span>
+                      )}
                     </div>
                   </div>
                   <div className="pt-2">
                     <Link
                       to={`/project-inquiry?category=${encodeURIComponent(service.title)}`}
-                      className="inline-flex items-center gap-2 rounded-full bg-[#C5FF3D] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#070708]"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#C5FF3D] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#070708]"
                     >
                       Inquire About This Service
                       <ArrowUpRight className="h-4 w-4" />
@@ -86,7 +139,7 @@ export const ServicesPage: React.FC = () => {
                 </div>
 
                 <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
-                  <div className="rounded-2xl border border-[#23262C] bg-[#070708] p-6 space-y-3">
+                  <div className="rounded-2xl border border-[#23262C] bg-[#070708] p-5 sm:p-6 space-y-3">
                     <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C5FF3D]">
                       Deliverables
                     </div>
@@ -100,7 +153,7 @@ export const ServicesPage: React.FC = () => {
                     </ul>
                   </div>
 
-                  <div className="rounded-2xl border border-[#23262C] bg-[#070708] p-6 space-y-3">
+                  <div className="rounded-2xl border border-[#23262C] bg-[#070708] p-5 sm:p-6 space-y-3">
                     <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C5FF3D]">
                       Execution Process
                     </div>

@@ -34,7 +34,55 @@ body {
   background-size: 28px 28px;
 }
 
+.vyora-radial-glow {
+  background: radial-gradient(
+    ellipse 70% 50% at 50% 0%,
+    rgba(197, 255, 61, 0.09) 0%,
+    rgba(197, 255, 61, 0.02) 45%,
+    transparent 75%
+  );
+}
+
+@keyframes vyora-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes vyora-marquee-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vyora-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: vyora-marquee 36s linear infinite;
+}
+
+.vyora-marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: vyora-marquee-reverse 42s linear infinite;
+}
+
+.vyora-marquee-wrapper:hover .vyora-marquee-track,
+.vyora-marquee-wrapper:hover .vyora-marquee-track-reverse {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .vyora-marquee-track,
+  .vyora-marquee-track-reverse {
+    animation: none !important;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
