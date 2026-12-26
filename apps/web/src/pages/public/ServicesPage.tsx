@@ -51,9 +51,9 @@ export const ServicesPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="vyora-grid-bg overflow-x-hidden">
+    <div className="vyora-grid-bg overflow-x-clip">
       <section className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 space-y-12 sm:space-y-14">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#1E2229] pb-8">
           <div className="max-w-3xl space-y-4">
             <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF3D]">
               SERVICES &amp; CAPABILITIES
@@ -67,13 +67,13 @@ export const ServicesPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="inline-flex self-start lg:self-auto rounded-full border border-[#23262C] bg-[#101113] p-1">
+          <div className="inline-flex self-start lg:self-auto rounded border border-[#262B34] bg-[#0D0F12] p-1">
             <button
               type="button"
               onClick={() => setDisplayCurrency('INR')}
-              className={`rounded-full px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
+              className={`rounded-sm px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
                 displayCurrency === 'INR'
-                  ? 'bg-[#C5FF3D] text-[#070708] font-semibold'
+                  ? 'bg-[#C5FF3D] text-[#060607] font-semibold'
                   : 'text-[#94969C] hover:text-[#F2F2ED]'
               }`}
             >
@@ -82,9 +82,9 @@ export const ServicesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setDisplayCurrency('USD')}
-              className={`rounded-full px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
+              className={`rounded-sm px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
                 displayCurrency === 'USD'
-                  ? 'bg-[#C5FF3D] text-[#070708] font-semibold'
+                  ? 'bg-[#C5FF3D] text-[#060607] font-semibold'
                   : 'text-[#94969C] hover:text-[#F2F2ED]'
               }`}
             >
@@ -98,7 +98,7 @@ export const ServicesPage: React.FC = () => {
             Loading studio capabilities...
           </div>
         ) : services.length === 0 ? (
-          <div className="rounded-2xl border border-[#23262C] bg-[#101113] p-8 text-sm text-[#94969C]">
+          <div className="rounded-lg border border-[#1E2229] bg-[#0D0F12] p-8 text-sm text-[#94969C]">
             Services are managed from the VYORA Studio Admin Panel.
           </div>
         ) : (
@@ -106,7 +106,7 @@ export const ServicesPage: React.FC = () => {
             {services.map((service, idx) => (
               <div
                 key={service.id}
-                className="rounded-3xl border border-[#23262C] bg-[#101113] p-6 sm:p-10 grid lg:grid-cols-12 gap-8"
+                className="rounded-lg border border-[#1E2229] bg-[#0D0F12] p-6 sm:p-10 grid lg:grid-cols-12 gap-8"
               >
                 <div className="lg:col-span-5 space-y-4">
                   <div className="font-mono text-xs text-[#C5FF3D]">0{idx + 1}</div>
@@ -118,7 +118,7 @@ export const ServicesPage: React.FC = () => {
                   )}
                   <p className="text-sm text-[#D4D6DC] leading-relaxed">{service.description}</p>
                   <div className="pt-2">
-                    <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#23262C] bg-[#070708] px-4 py-1.5 font-mono text-xs text-[#C5FF3D]">
+                    <div className="inline-flex flex-wrap items-center gap-2 rounded border border-[#262B34] bg-[#060607] px-3.5 py-1.5 font-mono text-xs text-[#C5FF3D]">
                       <span>
                         {formatDisplayPrice(service.startingPrice, service.currency, displayCurrency)}
                       </span>
@@ -130,7 +130,7 @@ export const ServicesPage: React.FC = () => {
                   <div className="pt-2">
                     <Link
                       to={`/project-inquiry?category=${encodeURIComponent(service.title)}`}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#C5FF3D] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#070708]"
+                      className="vyora-btn-primary w-full sm:w-auto px-6 py-3 text-xs"
                     >
                       Inquire About This Service
                       <ArrowUpRight className="h-4 w-4" />
@@ -139,7 +139,7 @@ export const ServicesPage: React.FC = () => {
                 </div>
 
                 <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
-                  <div className="rounded-2xl border border-[#23262C] bg-[#070708] p-5 sm:p-6 space-y-3">
+                  <div className="rounded border border-[#1E2229] bg-[#060607] p-5 sm:p-6 space-y-3">
                     <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C5FF3D]">
                       Deliverables
                     </div>
@@ -153,13 +153,13 @@ export const ServicesPage: React.FC = () => {
                     </ul>
                   </div>
 
-                  <div className="rounded-2xl border border-[#23262C] bg-[#070708] p-5 sm:p-6 space-y-3">
+                  <div className="rounded border border-[#1E2229] bg-[#060607] p-5 sm:p-6 space-y-3">
                     <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C5FF3D]">
                       Execution Process
                     </div>
                     <div className="space-y-3">
                       {(service.processSteps || []).map((step) => (
-                        <div key={step.step} className="border-l border-[#23262C] pl-3">
+                        <div key={step.step} className="border-l border-[#262B34] pl-3">
                           <div className="font-mono text-[11px] text-[#C5FF3D]">
                             {step.step} · {step.title}
                           </div>

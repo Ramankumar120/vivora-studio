@@ -14,16 +14,20 @@ export const PublicLayout: React.FC = () => {
 
   useEffect(() => {
     setMobileOpen(false);
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return;
+    const isTouchPrimary = window.matchMedia('(pointer: coarse)').matches;
+    // Keep touch scrolling 100% native on phones/tablets; apply tuned Lenis wheel smoothing on desktop mice
+    if (reducedMotion || isTouchPrimary) return;
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 0.72,
+      easing: (t) => 1 - Math.pow(1 - t, 3),
       smoothWheel: true,
+      wheelMultiplier: 1.05,
     });
 
     let rafId = 0;
@@ -42,9 +46,9 @@ export const PublicLayout: React.FC = () => {
   const visibleNav = (settings.navigationLinks || []).filter((l) => l.visible !== false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#070708] text-[#F2F2ED]">
+    <div className="min-h-screen flex flex-col bg-[#060607] text-[#F2F2ED]">
       {settings.announcementBanner?.enabled && (
-        <div className="bg-[#C5FF3D] text-[#070708] px-4 py-2 text-center text-xs font-mono uppercase tracking-[0.18em]">
+        <div className="bg-[#C5FF3D] text-[#060607] px-4 py-2 text-center text-xs font-mono uppercase tracking-[0.18em]">
           {settings.announcementBanner.href ? (
             <Link to={settings.announcementBanner.href} className="hover:underline">
               {settings.announcementBanner.text}
@@ -55,24 +59,25 @@ export const PublicLayout: React.FC = () => {
         </div>
       )}
 
-      <header className="sticky top-0 z-40 border-b border-[#23262C]/80 bg-[#070708]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[#1E2229] bg-[#060607]/92 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 py-3.5 sm:py-4">
           <Link to="/" aria-label="VYORA Studio Home" className="shrink-0">
             <VyoraLogo />
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-7 rounded-full border border-[#23262C]/90 bg-[#101113]/75 px-6 py-2">
-            {visibleNav.map((item) => (
+          <nav className="hidden lg:flex items-center gap-7">
+            {visibleNav.map((item, idx) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `text-[11px] font-mono uppercase tracking-[0.18em] transition-colors whitespace-nowrap ${
+                  `inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.18em] transition-colors whitespace-nowrap ${
                     isActive ? 'text-[#C5FF3D]' : 'text-[#94969C] hover:text-[#F2F2ED]'
                   }`
                 }
               >
-                {item.label}
+                <span className="text-[9px] text-[#585D66]">0{idx + 1}</span>
+                <span>{item.label}</span>
               </NavLink>
             ))}
           </nav>
@@ -80,7 +85,7 @@ export const PublicLayout: React.FC = () => {
           <div className="hidden lg:flex items-center gap-3 shrink-0">
             <Link
               to="/project-inquiry"
-              className="inline-flex items-center gap-2 rounded-full border border-[#C5FF3D] bg-[#C5FF3D] px-5 py-2 text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#070708] transition-all hover:-translate-y-0.5 hover:shadow-[0_0_24px_rgba(197,255,61,0.28)]"
+              className="vyora-btn-primary px-5 py-2.5 text-[11px]"
             >
               Start a Project
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -90,7 +95,7 @@ export const PublicLayout: React.FC = () => {
           <div className="flex lg:hidden items-center gap-2">
             <Link
               to="/project-inquiry"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#C5FF3D] px-3.5 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-[#070708]"
+              className="hidden sm:inline-flex vyora-btn-primary px-3.5 py-2 text-[11px]"
             >
               Start Project
               <ArrowUpRight className="h-3 w-3" />
@@ -98,7 +103,7 @@ export const PublicLayout: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="rounded-xl border border-[#23262C] bg-[#101113] p-2 text-[#F2F2ED]"
+              className="rounded-md border border-[#262B34] bg-[#0D0F12] p-2 text-[#F2F2ED]"
               aria-label="Toggle Menu"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -107,27 +112,28 @@ export const PublicLayout: React.FC = () => {
         </div>
 
         {mobileOpen && (
-          <div className="lg:hidden border-t border-[#23262C] bg-[#0B0C0E]/95 backdrop-blur-xl px-4 sm:px-6 py-6 space-y-4">
-            {visibleNav.map((item) => (
+          <div className="lg:hidden border-t border-[#1E2229] bg-[#0D0F12] px-4 sm:px-6 py-6 space-y-4">
+            {visibleNav.map((item, idx) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="block font-display text-xl tracking-wide text-[#F2F2ED] hover:text-[#C5FF3D]"
+                className="flex items-center justify-between border-b border-[#1E2229]/70 pb-3 font-display text-lg tracking-wide text-[#F2F2ED] hover:text-[#C5FF3D]"
               >
-                {item.label}
+                <span>{item.label}</span>
+                <span className="font-mono text-xs text-[#72757C]">0{idx + 1}</span>
               </Link>
             ))}
-            <div className="pt-4 border-t border-[#23262C] flex flex-col gap-3">
+            <div className="pt-2 flex flex-col gap-3">
               <Link
                 to="/project-inquiry"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C5FF3D] px-5 py-3 text-xs font-mono font-semibold uppercase tracking-[0.16em] text-[#070708]"
+                className="vyora-btn-primary px-5 py-3 text-xs"
               >
                 Start a Project
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/join-studio"
-                className="inline-flex items-center justify-center rounded-full border border-[#23262C] px-5 py-3 text-xs font-mono uppercase tracking-[0.16em] text-[#F2F2ED]"
+                className="vyora-btn-secondary px-5 py-3 text-xs"
               >
                 Join the Studio
               </Link>
@@ -140,14 +146,14 @@ export const PublicLayout: React.FC = () => {
         <Outlet />
       </main>
 
-      <footer className="border-t border-[#23262C] bg-[#070708]">
+      <footer className="border-t border-[#1E2229] bg-[#060607]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12 sm:py-16">
           <div className="grid gap-10 md:grid-cols-12">
             <div className="md:col-span-5 space-y-4">
               <div className="flex flex-wrap items-center gap-3">
                 <VyoraLogo />
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C5FF3D]/30 bg-[#C5FF3D]/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#C5FF3D]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#C5FF3D]" />
+                <span className="inline-flex items-center gap-1.5 rounded border border-[#C5FF3D]/35 bg-[#C5FF3D]/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#C5FF3D]">
+                  <span className="h-1.5 w-1.5 rounded-sm bg-[#C5FF3D]" />
                   Accepting Projects
                 </span>
               </div>

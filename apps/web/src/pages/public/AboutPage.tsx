@@ -68,7 +68,7 @@ export const AboutPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="vyora-grid-bg overflow-x-hidden">
+    <div className="vyora-grid-bg overflow-x-clip">
       <section className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 space-y-14 sm:space-y-16">
         <div className="max-w-4xl space-y-5 sm:space-y-6">
           <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF3D]">
@@ -80,20 +80,20 @@ export const AboutPage: React.FC = () => {
           <p className="text-base sm:text-lg text-[#94969C] leading-relaxed">{content.heroSubtitle}</p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          <div className="rounded-2xl border border-[#23262C] bg-[#101113] p-6 sm:p-8 space-y-4">
+        <div className="grid lg:grid-cols-3 border border-[#1E2229] divide-y lg:divide-y-0 lg:divide-x divide-[#1E2229] bg-[#0D0F12]">
+          <div className="p-6 sm:p-8 space-y-4">
             <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#C5FF3D]">
               {content.storyTitle}
             </div>
             <p className="text-sm text-[#D4D6DC] leading-relaxed">{content.storyBody}</p>
           </div>
-          <div className="rounded-2xl border border-[#23262C] bg-[#101113] p-6 sm:p-8 space-y-4">
+          <div className="p-6 sm:p-8 space-y-4">
             <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#C5FF3D]">
               {content.visionTitle}
             </div>
             <p className="text-sm text-[#D4D6DC] leading-relaxed">{content.visionBody}</p>
           </div>
-          <div className="rounded-2xl border border-[#23262C] bg-[#101113] p-6 sm:p-8 space-y-4">
+          <div className="p-6 sm:p-8 space-y-4">
             <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#C5FF3D]">
               {content.missionTitle}
             </div>
@@ -107,7 +107,7 @@ export const AboutPage: React.FC = () => {
           </div>
           <div className="grid md:grid-cols-2 gap-6">
             {content.values.map((v) => (
-              <div key={v.code} className="rounded-2xl border border-[#23262C] bg-[#0B0C0E] p-6 sm:p-8 space-y-3">
+              <div key={v.code} className="rounded-lg border border-[#1E2229] bg-[#0D0F12] p-6 sm:p-8 space-y-3">
                 <div className="font-mono text-xs text-[#C5FF3D]">{v.code}</div>
                 <h2 className="font-display text-xl font-semibold">{v.title}</h2>
                 <p className="text-sm text-[#94969C] leading-relaxed">{v.description}</p>
@@ -119,13 +119,13 @@ export const AboutPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row flex-wrap gap-4 pt-4">
           <Link
             to="/services"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#C5FF3D] px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#070708]"
+            className="vyora-btn-primary w-full sm:w-auto px-7 py-3.5 text-xs"
           >
             Explore Services &amp; Pricing <ArrowUpRight className="h-4 w-4" />
           </Link>
           <Link
             to="/project-inquiry"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-[#23262C] px-7 py-3.5 font-mono text-xs uppercase tracking-[0.16em] text-[#F2F2ED] hover:border-[#C5FF3D]"
+            className="vyora-btn-secondary w-full sm:w-auto px-7 py-3.5 text-xs"
           >
             Start a Project
           </Link>

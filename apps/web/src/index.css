@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --vyora-bg: #070708;
+  --vyora-bg: #060607;
+  --vyora-surface: #0D0F12;
+  --vyora-border: #1E2229;
   --vyora-accent: #C5FF3D;
   --vyora-text: #F2F2ED;
   --vyora-muted: #94969C;
@@ -12,21 +14,22 @@
 html {
   background-color: var(--vyora-bg);
   color: var(--vyora-text);
-  scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   background-color: var(--vyora-bg);
   color: var(--vyora-text);
   font-family: 'Inter', system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }
 
 .vyora-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 64px 64px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 72px 72px;
 }
 
 .vyora-noise {
@@ -34,13 +37,57 @@ body {
   background-size: 28px 28px;
 }
 
-.vyora-radial-glow {
+.vyora-spotlight {
   background: radial-gradient(
-    ellipse 70% 50% at 50% 0%,
-    rgba(197, 255, 61, 0.09) 0%,
-    rgba(197, 255, 61, 0.02) 45%,
+    ellipse 65% 45% at 22% 18%,
+    rgba(197, 255, 61, 0.08) 0%,
+    rgba(197, 255, 61, 0.018) 45%,
     transparent 75%
   );
+}
+
+/* Signature VYORA Architectural Buttons (distinct sharp-cut engineering geometry) */
+.vyora-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  border-radius: 6px;
+  border: 1px solid #C5FF3D;
+  background-color: #C5FF3D;
+  color: #060607;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.vyora-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px rgba(197, 255, 61, 0.22);
+}
+
+.vyora-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  border-radius: 6px;
+  border: 1px solid #262B34;
+  background-color: #0D0F12;
+  color: #F2F2ED;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.vyora-btn-secondary:hover {
+  border-color: #C5FF3D;
+  color: #C5FF3D;
+  background-color: #12151A;
+  transform: translateY(-1px);
 }
 
 @keyframes vyora-marquee {
@@ -52,42 +99,25 @@ body {
   }
 }
 
-@keyframes vyora-marquee-reverse {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 .vyora-marquee-track {
   display: flex;
   width: max-content;
-  animation: vyora-marquee 36s linear infinite;
+  will-change: transform;
+  animation: vyora-marquee 38s linear infinite;
 }
 
-.vyora-marquee-track-reverse {
-  display: flex;
-  width: max-content;
-  animation: vyora-marquee-reverse 42s linear infinite;
-}
-
-.vyora-marquee-wrapper:hover .vyora-marquee-track,
-.vyora-marquee-wrapper:hover .vyora-marquee-track-reverse {
+.vyora-marquee-wrapper:hover .vyora-marquee-track {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vyora-marquee-track,
-  .vyora-marquee-track-reverse {
+  .vyora-marquee-track {
     animation: none !important;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }
 
@@ -97,7 +127,7 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #070708;
+  background: #060607;
 }
 ::-webkit-scrollbar-thumb {
   background: #23262C;
