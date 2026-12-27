@@ -13,10 +13,10 @@ import {
   Layers,
   Smartphone,
   Sparkles,
-  Terminal,
 } from 'lucide-react';
 import { useStudio } from '../../context/StudioContext';
 import { apiRequest } from '../../lib/api';
+import { VyoraSpatialBackdrop } from '../../components/three/VyoraSpatialBackdrop';
 
 interface PricingTier {
   id: string;
@@ -60,7 +60,6 @@ interface HomePayload {
     secondaryCtaTo: string;
     tertiaryCtaLabel?: string;
     tertiaryCtaTo?: string;
-    craftPillars?: Array<{ code: string; label: string; title: string }>;
   };
   marquees?: {
     primary: string[];
@@ -124,36 +123,31 @@ interface PublicTeamItem {
 }
 
 const DEFAULT_HOME: HomePayload = {
-  layoutVersion: 'v2',
+  layoutVersion: 'v3',
   hero: {
-    eyebrow: 'VYORA® · WEBSITES · APPS · VIDEO · EST. 2026',
-    headlineLine1: 'We Build Websites, Apps & Visuals',
-    headlineLine2: 'That Make Brands',
-    headlineAccent: 'Stand Out.',
+    eyebrow: 'VYORA® · INDEPENDENT DIGITAL CREATIVE STUDIO · EST. 2026',
+    headlineLine1: "WE DON'T JUST BUILD SCREENS.",
+    headlineLine2: 'WE MAKE IDEAS',
+    headlineAccent: 'MATTER.',
     tagline: 'MAKE IDEAS MATTER.',
     subheadline:
-      'VYORA Studio crafts modern & 3D websites, full-stack web & mobile applications, and high-retention video edits — engineered cleanly so your business looks sharp and converts.',
+      'Modern & 3D Websites, Scalable Web & Mobile Apps, and High-Retention Video Editing — engineered in one multidisciplinary creative studio.',
     primaryCtaLabel: 'Start a Project',
     primaryCtaTo: '/project-inquiry',
-    secondaryCtaLabel: 'Explore Our Work',
+    secondaryCtaLabel: 'Explore Selected Work',
     secondaryCtaTo: '/work',
     tertiaryCtaLabel: 'Join Our Team',
     tertiaryCtaTo: '/join-studio',
-    craftPillars: [
-      { code: '01', label: 'WEBSITE DEVELOPMENT', title: 'Modern, 3D & Full-Stack Sites' },
-      { code: '02', label: 'APP DEVELOPMENT', title: 'Web Apps, SaaS & Mobile Products' },
-      { code: '03', label: 'VIDEO EDITING', title: 'Reels, Launches & Motion Graphics' },
-    ],
   },
   marquees: {
     primary: [
       'MODERN WEBSITES',
       '3D INTERACTIVE WEB',
       'WEB & MOBILE APPS',
-      'FULL-STACK PLATFORMS',
+      'FULL-STACK SYSTEMS',
       'VIDEO EDITING & REELS',
       'MOTION GRAPHICS',
-      'UI / UX SYSTEMS',
+      'CUSTOM ADMIN CMS',
       'MAKE IDEAS MATTER',
     ],
     secondary: [
@@ -163,27 +157,26 @@ const DEFAULT_HOME: HomePayload = {
       'GSAP MOTION',
       'NESTJS',
       'POSTGRESQL',
-      'MOBILE APPS',
       'PREMIERE & AFTER EFFECTS',
     ],
   },
   intro: {
-    label: '01 / WHO WE ARE',
-    heading: 'One studio uniting web engineering, app development, and cinematic video.',
-    body: 'Most founders have to juggle three separate freelancers for their website, app, and launch videos. VYORA Studio brings modern web design, production software engineering, and crisp post-production together under one accountable team.',
+    label: 'SHEET 02 // STUDIO INDEX',
+    heading: 'Engineering digital realities across code, space, and motion.',
+    body: 'Instead of hiring three disconnected freelancers, VYORA Studio gives you one blueprint-driven team uniting modern & 3D websites, full-stack applications, and crisp video editing.',
   },
   stats: [
-    { label: 'Core Studio Pillars', value: '03', visible: true },
-    { label: 'Custom Code & Craft', value: '100%', visible: true },
+    { label: 'Structural Layers', value: '03', visible: true },
+    { label: 'Custom Engineered', value: '100%', visible: true },
     { label: 'Inquiry Response', value: '<24h', visible: true },
-    { label: 'Founded & Active', value: '2026', visible: true },
+    { label: 'Studio Est.', value: '2026', visible: true },
   ],
   pricing: {
     webAndApps: [
       {
         id: 'starter-web',
         name: 'Modern Business Website',
-        summary: 'Fast, responsive brand or business site built to convert visitors into leads.',
+        summary: 'Fast, responsive brand or company site built to convert visitors into leads.',
         inrPrice: '₹18,000',
         usdPrice: '$249',
         timeline: '7 – 12 Days',
@@ -198,7 +191,7 @@ const DEFAULT_HOME: HomePayload = {
       {
         id: 'flagship-web',
         name: 'Full-Stack / 3D Flagship',
-        badge: 'Most Popular',
+        badge: 'RECOMMENDED',
         highlighted: true,
         summary: 'Interactive 3D or full-stack web platform with an integrated Admin CMS panel.',
         inrPrice: '₹45,000',
@@ -206,7 +199,7 @@ const DEFAULT_HOME: HomePayload = {
         timeline: '2 – 4 Weeks',
         categoryParam: 'Interactive 3D & Flagship Website',
         features: [
-          'Bespoke design + Three.js / GSAP motion',
+          'Bespoke design + interactive 3D / GSAP',
           'Admin dashboard to edit content anytime',
           'PostgreSQL + secure NestJS backend',
           'Deployment, caching & analytics ready',
@@ -247,7 +240,7 @@ const DEFAULT_HOME: HomePayload = {
       {
         id: 'launch-film',
         name: 'Product Launch / Promo Video',
-        badge: 'Most Popular',
+        badge: 'RECOMMENDED',
         highlighted: true,
         summary: 'Cinematic 60–90s SaaS demo, app showcase, or brand launch film.',
         inrPrice: '₹24,000',
@@ -272,7 +265,7 @@ const DEFAULT_HOME: HomePayload = {
         features: [
           'Weekly video edits + landing page updates',
           'Dedicated creative + dev sprint capacity',
-          'Direct WhatsApp / email studio thread',
+          'Direct studio communication channel',
           'Pause or adjust scope anytime',
         ],
       },
@@ -283,63 +276,63 @@ const DEFAULT_HOME: HomePayload = {
       step: '01',
       title: 'Discover & Clarify',
       duration: 'Day 1 – 2',
-      summary: 'We understand your business, target customers, references, and exact goals — no vague jargon.',
-      deliverable: 'Clear Project Brief & Roadmap',
+      summary: 'We align on your business model, target users, visual references, and launch objectives.',
+      deliverable: 'Blueprint Brief & Scope',
     },
     {
       step: '02',
-      title: 'Architect & Wireframe',
+      title: 'System & Wireframe',
       duration: 'Day 3 – 5',
-      summary: 'We map user journeys, page structure, database models, or video storyboards before writing code.',
-      deliverable: 'Interactive Flow & Tech Spec',
+      summary: 'We map navigation structure, interactive states, backend schemas, or video storyboards.',
+      deliverable: 'Flow Architecture',
     },
     {
       step: '03',
-      title: 'Design & Motion Craft',
+      title: 'Design & Spatial Craft',
       duration: 'Week 1 – 2',
-      summary: 'Custom dark/light systems, typography, 3D visuals, and responsive mobile layouts tailored to your brand.',
-      deliverable: 'Approved Visual System',
+      summary: 'We design high-contrast visual systems, typography, 3D backdrops, and responsive layouts.',
+      deliverable: 'Approved UI System',
     },
     {
       step: '04',
-      title: 'Build, Edit & Test',
+      title: 'Engineer, Edit & QA',
       duration: 'Week 2 – 4',
-      summary: 'Clean TypeScript engineering, API integration, or timeline post-production tested on real phones & desktops.',
-      deliverable: 'Staging Preview & QA Check',
+      summary: 'Clean TypeScript engineering, API integration, or timeline editing verified on phone & desktop.',
+      deliverable: 'Verified Staging Build',
     },
     {
       step: '05',
-      title: 'Launch & Support',
+      title: 'Deploy & Handover',
       duration: 'Go-Live',
-      summary: 'Zero-stress deployment, domain/email wiring, Admin Panel handover, and ongoing technical support.',
-      deliverable: 'Live Product + Full Ownership',
+      summary: 'Live cloud deployment, domain/email wiring, Admin Panel training, and ongoing support.',
+      deliverable: 'Production Ownership',
     },
   ],
   whyVyora: [
     {
       code: '01',
-      title: 'Zero Generic Templates',
-      description: 'Every website, app interface, and video cut is crafted from scratch for your specific audience.',
+      title: 'Blueprint Precision',
+      description: 'Every pixel, route, and API endpoint follows a structured architectural specification.',
     },
     {
       code: '02',
-      title: 'Mobile-First & Speed Focused',
-      description: 'No broken boxes or heavy scripts choking phones — smooth layouts across iOS, Android, and desktop.',
+      title: 'Full-Bleed Without Lag',
+      description: 'GPU-conscious spatial motion that pauses offscreen and keeps mobile scrolling crisp.',
     },
     {
       code: '03',
-      title: 'Built-In Admin Control',
-      description: 'Edit headlines, services, projects, and job openings directly from your VYORA Admin Panel without code.',
+      title: 'Unified Code + Video',
+      description: 'Websites, apps, and promo edits share one sharp visual language built in-house.',
     },
     {
       code: '04',
-      title: 'Code + Video Under One Roof',
-      description: 'Launch your app or website with cohesive promo videos that match the exact look of your product.',
+      title: 'CMS Owner Autonomy',
+      description: 'Update headlines, services, projects, pricing, and job roles from your Admin Panel.',
     },
     {
       code: '05',
-      title: 'Transparent Milestones & Pricing',
-      description: 'Clear starting ranges in INR and USD, honest timelines, and direct founder-level communication.',
+      title: 'Transparent Estimates',
+      description: 'Clear INR & USD starting tiers with honest milestones from day one.',
     },
   ],
   sectionsVisibility: {
@@ -367,51 +360,42 @@ const DEFAULT_HOME: HomePayload = {
     'ctaBanner',
   ],
   ctaBanner: {
-    eyebrow: 'READY TO LAUNCH?',
+    eyebrow: 'DWG NO. VYR-2026-07 // INITIATE BUILD',
     heading: 'MAKE IDEAS MATTER.',
-    body: 'Need a modern or 3D website, a custom web/mobile app, or sharp video editing? Tell us what you want to build and we will reply with a clear scope and quote.',
+    body: 'Ready to launch a flagship website, full-stack application, or sharp video campaign? Submit your brief and receive an actionable roadmap.',
     buttonLabel: 'Submit Project Inquiry',
     buttonTo: '/project-inquiry',
   },
 };
 
-const HERO_DISCIPLINES = [
+const STRUCTURAL_LAYERS = [
   {
-    id: 'websites',
-    code: '01',
-    tab: 'Websites',
+    layer: 'L1 // SURFACE',
+    domain: 'WEBSITE DEVELOPMENT',
     title: 'Modern & 3D Websites',
     summary:
-      'High-converting company sites, interactive 3D product showcases, and custom CMS platforms engineered for instant clarity.',
-    delivery: '7 – 21 Days',
-    startingInr: '₹18,000',
-    stack: ['React', 'Three.js', 'GSAP', 'Admin CMS'],
+      'Editorial brand flagships, interactive WebGL/canvas experiences, high-converting landing pages, and integrated Admin CMS websites.',
+    specs: ['Responsive Multi-Device UI', 'Interactive Spatial Motion', 'CMS & SEO Architecture'],
     categoryParam: 'Website Development',
     icon: Globe,
   },
   {
-    id: 'apps',
-    code: '02',
-    tab: 'Apps',
+    layer: 'L2 // STRUCTURE',
+    domain: 'APP DEVELOPMENT',
     title: 'Web & Mobile Applications',
     summary:
-      'Scalable SaaS portals, role-based dashboards, booking systems, and mobile-ready products with real backend databases.',
-    delivery: '4 – 8 Weeks',
-    startingInr: '₹85,000+',
-    stack: ['TypeScript', 'NestJS', 'PostgreSQL', 'Auth & APIs'],
+      'Full-stack SaaS dashboards, role-based internal tools, client portals, and API-driven mobile applications backed by PostgreSQL.',
+    specs: ['TypeScript + NestJS APIs', 'RBAC Auth & Secure Storage', 'Scalable Cloud Ready'],
     categoryParam: 'App Development',
     icon: Smartphone,
   },
   {
-    id: 'video',
-    code: '03',
-    tab: 'Video',
-    title: 'Video Editing & Motion',
+    layer: 'L3 // MOTION',
+    domain: 'VIDEO & POST-PRODUCTION',
+    title: 'Video Editing & Motion Graphics',
     summary:
-      'Retention-driven Instagram Reels, YouTube edits, SaaS walkthroughs, and animated launch promos tailored to your brand.',
-    delivery: '3 – 10 Days',
-    startingInr: '₹8,000',
-    stack: ['Premiere Pro', 'After Effects', '4K Master', 'SFX & Grade'],
+      'High-retention Reels & Shorts, 4K product launch films, UI walkthrough animations, sound design, and crisp color grading.',
+    specs: ['Reels & YouTube Shorts', 'SaaS Product Launch Films', 'Motion Type & SFX Mix'],
     categoryParam: 'Video Editing',
     icon: Clapperboard,
   },
@@ -425,7 +409,6 @@ export const HomePage: React.FC = () => {
   const [projects, setProjects] = useState<PublicProjectItem[]>([]);
   const [team, setTeam] = useState<PublicTeamItem[]>([]);
 
-  const [heroModeIdx, setHeroModeIdx] = useState(0);
   const [activeServiceIdx, setActiveServiceIdx] = useState(0);
   const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
   const [pricingTab, setPricingTab] = useState<'webAndApps' | 'videoAndBrand'>('webAndApps');
@@ -440,13 +423,17 @@ export const HomePage: React.FC = () => {
     ]).then(([homeRes, svcRes, projRes, teamRes]) => {
       if (homeRes.status === 'fulfilled' && homeRes.value?.payload) {
         const incoming = homeRes.value.payload;
-        const isLegacyV1 = incoming.hero?.headlineLine1 === 'DESIGNING FUTURES' && !incoming.layoutVersion;
+        // Preserve manual owner CMS updates; seamlessly upgrade older default seed text
+        const isLegacyDefault =
+          incoming.hero?.headlineLine1 === 'DESIGNING FUTURES' ||
+          (incoming.hero?.headlineLine1 === 'We Build Websites, Apps & Visuals' &&
+            incoming.layoutVersion !== 'v3');
         setContent((prev) => ({
           ...prev,
-          ...(isLegacyV1 ? {} : incoming),
-          hero: isLegacyV1 ? prev.hero : { ...prev.hero, ...(incoming.hero || {}) },
-          intro: isLegacyV1 ? prev.intro : { ...prev.intro, ...(incoming.intro || {}) },
-          stats: isLegacyV1 ? prev.stats : incoming.stats?.length ? incoming.stats : prev.stats,
+          ...(isLegacyDefault ? {} : incoming),
+          hero: isLegacyDefault ? prev.hero : { ...prev.hero, ...(incoming.hero || {}) },
+          intro: isLegacyDefault ? prev.intro : { ...prev.intro, ...(incoming.intro || {}) },
+          stats: isLegacyDefault ? prev.stats : incoming.stats?.length ? incoming.stats : prev.stats,
           pricing: { ...prev.pricing!, ...(incoming.pricing || {}) },
           approach: incoming.approach?.length ? incoming.approach : prev.approach,
           whyVyora: incoming.whyVyora?.length ? incoming.whyVyora : prev.whyVyora,
@@ -455,7 +442,9 @@ export const HomePage: React.FC = () => {
             ...prev.sectionsVisibility,
             ...(incoming.sectionsVisibility || {}),
           },
-          ctaBanner: isLegacyV1 ? prev.ctaBanner : { ...prev.ctaBanner, ...(incoming.ctaBanner || {}) },
+          ctaBanner: isLegacyDefault
+            ? prev.ctaBanner
+            : { ...prev.ctaBanner, ...(incoming.ctaBanner || {}) },
         }));
       }
       if (svcRes.status === 'fulfilled') setServices(svcRes.value);
@@ -464,14 +453,13 @@ export const HomePage: React.FC = () => {
     });
   }, []);
 
-  // Lightweight hero-only transform animation without any ScrollTrigger pinning or height locks
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || !containerRef.current) return;
 
     const ctx = gsap.context(() => {
       gsap.from('.vyora-hero-reveal', {
-        y: 18,
+        y: 16,
         duration: 0.55,
         stagger: 0.06,
         ease: 'power2.out',
@@ -513,167 +501,96 @@ export const HomePage: React.FC = () => {
       : content.pricing?.videoAndBrand || DEFAULT_HOME.pricing!.videoAndBrand;
   const approachSteps = content.approach || DEFAULT_HOME.approach!;
   const whyPillars = content.whyVyora || DEFAULT_HOME.whyVyora!;
-  const activeHeroDisc = HERO_DISCIPLINES[heroModeIdx] || HERO_DISCIPLINES[0];
-  const HeroDiscIcon = activeHeroDisc.icon;
 
   return (
     <div ref={containerRef} className="vyora-grid-bg overflow-x-clip">
-      {/* ASYMMETRIC VYORA COMMAND HERO */}
+      {/* SHEET 01 // FULL-BLEED SPATIAL CAD HERO (ZERO CLIPPED BOXES) */}
       {vis.hero !== false && (
-        <section className="relative vyora-spotlight border-b border-[#1E2229]">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-12 pb-14 sm:pt-20 sm:pb-20">
-            <div className="grid lg:grid-cols-12 gap-10 lg:gap-8 items-start">
-              {/* Left 7 Cols: Bold Left-Aligned VYORA Identity + Clear Scope */}
-              <div className="lg:col-span-7 space-y-6">
-                <div className="vyora-hero-reveal inline-flex items-center gap-2.5 rounded border border-[#262B34] bg-[#0D0F12] px-3.5 py-1.5">
-                  <Terminal className="h-3.5 w-3.5 text-[#C5FF3D]" />
-                  <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#C5FF3D]">
-                    {content.hero.eyebrow}
-                  </span>
-                </div>
+        <section className="relative vyora-blueprint-sheet border-b border-[#1E2229] min-h-[82vh] flex flex-col justify-between">
+          <VyoraSpatialBackdrop />
 
-                <h1 className="vyora-hero-reveal font-display text-4xl sm:text-6xl xl:text-[4.35rem] font-bold leading-[1.01] tracking-[-0.035em] text-[#F2F2ED]">
-                  {content.hero.headlineLine1}
-                  <span className="block mt-1">
-                    {content.hero.headlineLine2}{' '}
-                    <span className="text-[#C5FF3D]">
-                      {content.hero.headlineAccent || 'Stand Out.'}
-                    </span>
-                  </span>
-                </h1>
+          {/* Top CAD Metadata Strip */}
+          <div className="relative z-10 border-b border-[#1E2229]/80 bg-[#060607]/60 backdrop-blur-sm">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#94969C]">
+              <span>DWG NO. VYR-2026-01 // {settings.studioName.toUpperCase()}</span>
+              <span className="text-[#C5FF3D]">SHEET 01 / 07 · SCALE 1:1 · LIVE</span>
+            </div>
+          </div>
 
-                <p className="vyora-hero-reveal text-base sm:text-lg text-[#94969C] max-w-xl leading-relaxed">
-                  {content.hero.subheadline}
-                </p>
-
-                <div className="vyora-hero-reveal flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-1">
-                  <Link
-                    to={content.hero.primaryCtaTo || '/project-inquiry'}
-                    className="vyora-btn-primary px-6 py-3.5 text-xs"
-                  >
-                    {content.hero.primaryCtaLabel}
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    to={content.hero.secondaryCtaTo || '/work'}
-                    className="vyora-btn-secondary px-6 py-3.5 text-xs"
-                  >
-                    {content.hero.secondaryCtaLabel}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    to={content.hero.tertiaryCtaTo || '/join-studio'}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-3 font-mono text-xs uppercase tracking-[0.16em] text-[#94969C] hover:text-[#C5FF3D] transition-colors"
-                  >
-                    {content.hero.tertiaryCtaLabel || 'Join Our Team'}
-                    <ArrowUpRight className="h-3.5 w-3.5 text-[#C5FF3D]" />
-                  </Link>
-                </div>
-
-                <div className="vyora-hero-reveal pt-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#6D727C]">
-                  {settings.descriptor} · {content.hero.tagline || settings.tagline}
-                </div>
+          {/* Main Spatial Typography */}
+          <div className="relative z-10 mx-auto max-w-7xl w-full px-4 sm:px-6 py-14 sm:py-20">
+            <div className="max-w-4xl space-y-6">
+              <div className="vyora-hero-reveal inline-flex items-center gap-2.5 rounded border border-[#262B34] bg-[#0D0F12]/90 px-3.5 py-1.5 backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 bg-[#C5FF3D]" />
+                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#C5FF3D]">
+                  {content.hero.eyebrow}
+                </span>
               </div>
 
-              {/* Right 5 Cols: Interactive Studio Capability Matrix (Responsive, Zero Clipping) */}
-              <div className="lg:col-span-5 vyora-hero-reveal">
-                <div className="rounded-lg border border-[#262B34] bg-[#0D0F12] overflow-hidden shadow-2xl">
-                  {/* Top Bar */}
-                  <div className="flex items-center justify-between border-b border-[#1E2229] bg-[#08090B] px-4 py-3">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#94969C]">
-                      STUDIO CAPABILITY MATRIX
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#C5FF3D]">
-                      <span className="h-1.5 w-1.5 rounded-sm bg-[#C5FF3D]" />
-                      LIVE SCOPE
-                    </span>
-                  </div>
+              <h1 className="vyora-hero-reveal font-display text-4xl sm:text-6xl lg:text-[4.65rem] font-bold leading-[0.98] tracking-[-0.035em] text-[#F2F2ED]">
+                {content.hero.headlineLine1}
+                <span className="block mt-2">
+                  {content.hero.headlineLine2}{' '}
+                  <span className="text-[#C5FF3D]">{content.hero.headlineAccent || 'MATTER.'}</span>
+                </span>
+              </h1>
 
-                  {/* Interactive Architectural Switcher */}
-                  <div className="grid grid-cols-3 border-b border-[#1E2229] bg-[#0A0B0E]">
-                    {HERO_DISCIPLINES.map((disc, idx) => (
-                      <button
-                        key={disc.id}
-                        type="button"
-                        onClick={() => setHeroModeIdx(idx)}
-                        className={`px-3 py-3 text-left font-mono text-[11px] uppercase tracking-wider transition-colors border-r last:border-r-0 border-[#1E2229] ${
-                          idx === heroModeIdx
-                            ? 'bg-[#131710] text-[#C5FF3D] border-b-2 border-b-[#C5FF3D]'
-                            : 'text-[#94969C] hover:text-[#F2F2ED]'
-                        }`}
-                      >
-                        <div className="text-[9px] opacity-70">{disc.code}</div>
-                        <div className="font-semibold truncate">{disc.tab}</div>
-                      </button>
-                    ))}
-                  </div>
+              <p className="vyora-hero-reveal text-base sm:text-xl text-[#D4D6DC]/85 max-w-2xl leading-relaxed">
+                {content.hero.subheadline}
+              </p>
 
-                  {/* Active Mode Preview Body */}
-                  <div className="p-5 sm:p-6 space-y-5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C5FF3D]">
-                          DISCIPLINE {activeHeroDisc.code}
-                        </div>
-                        <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold text-[#F2F2ED]">
-                          {activeHeroDisc.title}
-                        </h2>
-                      </div>
-                      <div className="h-10 w-10 rounded border border-[#262B34] bg-[#060607] flex items-center justify-center shrink-0">
-                        <HeroDiscIcon className="h-5 w-5 text-[#C5FF3D]" />
-                      </div>
-                    </div>
-
-                    <p className="text-sm text-[#B7BAC2] leading-relaxed">
-                      {activeHeroDisc.summary}
-                    </p>
-
-                    <div className="grid grid-cols-2 gap-3 border-y border-[#1E2229] py-3.5">
-                      <div>
-                        <div className="font-mono text-[10px] uppercase tracking-wider text-[#72757C]">
-                          Starting From
-                        </div>
-                        <div className="mt-0.5 font-display text-lg font-bold text-[#C5FF3D]">
-                          {activeHeroDisc.startingInr}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="font-mono text-[10px] uppercase tracking-wider text-[#72757C]">
-                          Typical Turnaround
-                        </div>
-                        <div className="mt-0.5 font-display text-lg font-semibold text-[#F2F2ED]">
-                          {activeHeroDisc.delivery}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {activeHeroDisc.stack.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded border border-[#262B34] bg-[#060607] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#D4D6DC]"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-
-                    <Link
-                      to={`/project-inquiry?category=${encodeURIComponent(activeHeroDisc.categoryParam)}`}
-                      className="vyora-btn-secondary w-full px-4 py-3 text-xs justify-between"
-                    >
-                      <span>Scope {activeHeroDisc.tab} Project</span>
-                      <ArrowUpRight className="h-4 w-4 text-[#C5FF3D]" />
-                    </Link>
-                  </div>
-                </div>
+              <div className="vyora-hero-reveal flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-2">
+                <Link
+                  to={content.hero.primaryCtaTo || '/project-inquiry'}
+                  className="vyora-btn-primary px-7 py-3.5 text-xs"
+                >
+                  {content.hero.primaryCtaLabel}
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to={content.hero.secondaryCtaTo || '/work'}
+                  className="vyora-btn-secondary px-7 py-3.5 text-xs"
+                >
+                  {content.hero.secondaryCtaLabel}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to={content.hero.tertiaryCtaTo || '/join-studio'}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] text-[#94969C] hover:text-[#C5FF3D] transition-colors"
+                >
+                  {content.hero.tertiaryCtaLabel || 'Join Our Team'}
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#C5FF3D]" />
+                </Link>
               </div>
+            </div>
+          </div>
+
+          {/* Bottom Layer Index Strip (Screenagers CAD Bar + Clear VYORA Services) */}
+          <div className="relative z-10 border-t border-[#1E2229] bg-[#060607]/85 backdrop-blur-sm">
+            <div className="mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#1E2229]">
+              {STRUCTURAL_LAYERS.map((layer) => (
+                <Link
+                  key={layer.layer}
+                  to={`/project-inquiry?category=${encodeURIComponent(layer.categoryParam)}`}
+                  className="px-4 sm:px-6 py-4 flex items-center justify-between gap-3 hover:bg-[#0D0F12]/90 transition-colors group"
+                >
+                  <div>
+                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C5FF3D]">
+                      {layer.layer}
+                    </div>
+                    <div className="mt-0.5 font-display text-sm sm:text-base font-semibold text-[#F2F2ED]">
+                      {layer.title}
+                    </div>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-[#72757C] group-hover:text-[#C5FF3D] shrink-0 transition-colors" />
+                </Link>
+              ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* SINGLE CRISP ARCHITECTURAL MARQUEE TICKER */}
+      {/* INDUSTRIAL TICKER TAPE */}
       <section
         aria-label="Studio Disciplines"
         className="vyora-marquee-wrapper border-b border-[#1E2229] bg-[#0A0B0E] py-3.5 overflow-hidden select-none"
@@ -691,16 +608,19 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 01 / WHO WE ARE + ARCHITECTURAL STATS BENTO */}
+      {/* SHEET 02 // INDEX & MANIFESTO */}
       {vis.intro !== false && (
         <section className="border-b border-[#1E2229] bg-[#060607]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-4 space-y-2">
+            <div className="lg:col-span-4 space-y-2 border-l-2 border-[#C5FF3D] pl-4">
               <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF3D]">
                 {content.intro.label}
               </div>
               <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#72757C]">
-                Architecture · Design · Motion
+                DWG NO. VYR-2026-02 // MANIFESTO
+              </div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#555A63]">
+                {settings.descriptor}
               </div>
             </div>
             <div className="lg:col-span-8 space-y-8">
@@ -732,30 +652,79 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* 02 / WHAT WE DO — LEFT-RAIL BLUEPRINT INSPECTOR */}
+      {/* SHEET 03 // L1 / L2 / L3 ARCHITECTURE + LIVE CMS SERVICE BLUEPRINT */}
       {vis.services !== false && (
         <section className="border-b border-[#1E2229] bg-[#0A0B0E]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 space-y-12">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1E2229] pb-6">
               <div>
                 <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF3D]">
-                  02 / CORE CAPABILITIES
+                  SHEET 03 // CAPABILITY LAYERS (L1 — L3)
                 </div>
                 <h2 className="mt-2 font-display text-3xl sm:text-5xl font-bold">
-                  Services Built for Clarity
+                  What VYORA Studio Builds
                 </h2>
               </div>
               <Link
                 to="/services"
                 className="vyora-btn-secondary px-5 py-2.5 text-[11px] self-start sm:self-auto"
               >
-                Full Services Catalog <ArrowRight className="h-3.5 w-3.5" />
+                Full Services Spec <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {services.length > 0 && activeService ? (
+            {/* L1 / L2 / L3 Structural Blueprint Sheets */}
+            <div className="grid md:grid-cols-3 gap-6">
+              {STRUCTURAL_LAYERS.map((layer) => {
+                const Icon = layer.icon;
+                return (
+                  <div
+                    key={layer.layer}
+                    className="vyora-crosshair relative rounded border border-[#1E2229] bg-[#0D0F12] p-6 sm:p-8 flex flex-col justify-between transition-colors hover:border-[#C5FF3D]/70"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#1E2229]">
+                        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C5FF3D]">
+                          {layer.layer}
+                        </span>
+                        <Icon className="h-4 w-4 text-[#C5FF3D]" />
+                      </div>
+
+                      <div className="mt-5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#72757C]">
+                        {layer.domain}
+                      </div>
+                      <h3 className="mt-1.5 font-display text-2xl font-bold text-[#F2F2ED]">
+                        {layer.title}
+                      </h3>
+                      <p className="mt-3 text-sm text-[#94969C] leading-relaxed">{layer.summary}</p>
+
+                      <ul className="mt-5 space-y-2 border-t border-[#1E2229] pt-4">
+                        {layer.specs.map((spec) => (
+                          <li key={spec} className="flex items-center gap-2 text-xs text-[#D4D6DC]">
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[#C5FF3D] shrink-0" />
+                            <span>{spec}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="mt-7">
+                      <Link
+                        to={`/project-inquiry?category=${encodeURIComponent(layer.categoryParam)}`}
+                        className="vyora-btn-secondary w-full px-4 py-2.5 text-[11px] justify-between"
+                      >
+                        <span>Scope {layer.domain.split(' ')[0]}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-[#C5FF3D]" />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Live CMS-Synced Service Blueprint Ledger */}
+            {services.length > 0 && activeService && (
               <div className="grid lg:grid-cols-12 border border-[#1E2229] bg-[#0D0F12]">
-                {/* Left Service Index Rail */}
                 <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#1E2229] divide-y divide-[#1E2229]">
                   {services.map((svc, idx) => (
                     <button
@@ -770,7 +739,7 @@ export const HomePage: React.FC = () => {
                     >
                       <div>
                         <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C5FF3D]">
-                          0{idx + 1} / SERVICE
+                          SPEC 0{idx + 1}
                         </div>
                         <div className="mt-1 font-display text-base sm:text-lg font-semibold text-[#F2F2ED]">
                           {svc.title}
@@ -782,31 +751,28 @@ export const HomePage: React.FC = () => {
                         )}
                       </div>
                       <ArrowRight
-                        className={`h-4 w-4 shrink-0 mt-1 transition-transform ${
-                          idx === activeServiceIdx ? 'text-[#C5FF3D] translate-x-0.5' : 'text-[#555A63]'
+                        className={`h-4 w-4 shrink-0 mt-1 ${
+                          idx === activeServiceIdx ? 'text-[#C5FF3D]' : 'text-[#555A63]'
                         }`}
                       />
                     </button>
                   ))}
                 </div>
 
-                {/* Right Blueprint Details */}
                 <div className="lg:col-span-8 p-6 sm:p-10 space-y-6">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded border border-[#262B34] bg-[#060607] flex items-center justify-center">
-                        {iconForService(activeService.iconName)}
-                      </div>
-                      <div>
-                        <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F2F2ED]">
-                          {activeService.title}
-                        </h3>
-                        {activeService.subtitle && (
-                          <div className="font-mono text-[11px] uppercase tracking-wider text-[#C5FF3D]">
-                            {activeService.subtitle}
-                          </div>
-                        )}
-                      </div>
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded border border-[#262B34] bg-[#060607] flex items-center justify-center">
+                      {iconForService(activeService.iconName)}
+                    </div>
+                    <div>
+                      <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F2F2ED]">
+                        {activeService.title}
+                      </h3>
+                      {activeService.subtitle && (
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-[#C5FF3D]">
+                          {activeService.subtitle}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -817,7 +783,7 @@ export const HomePage: React.FC = () => {
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="rounded border border-[#1E2229] bg-[#060607] p-5 space-y-3">
                       <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C5FF3D]">
-                        Included Deliverables
+                        Deliverables Spec
                       </div>
                       <ul className="space-y-2 text-xs sm:text-sm text-[#D4D6DC]">
                         {activeService.deliverables.map((d) => (
@@ -831,7 +797,7 @@ export const HomePage: React.FC = () => {
 
                     <div className="rounded border border-[#1E2229] bg-[#060607] p-5 space-y-3">
                       <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C5FF3D]">
-                        Delivery Workflow
+                        Execution Sequence
                       </div>
                       <div className="space-y-2.5">
                         {(activeService.processSteps || []).slice(0, 3).map((st) => (
@@ -851,40 +817,37 @@ export const HomePage: React.FC = () => {
                       to={`/project-inquiry?category=${encodeURIComponent(activeService.title)}`}
                       className="vyora-btn-primary px-6 py-3 text-xs"
                     >
-                      Request Quote <ArrowUpRight className="h-4 w-4" />
+                      Initiate With This Spec <ArrowUpRight className="h-4 w-4" />
                     </Link>
-                    <Link
-                      to="/services"
-                      className="vyora-btn-secondary px-6 py-3 text-xs"
-                    >
+                    <Link to="/services" className="vyora-btn-secondary px-6 py-3 text-xs">
                       Compare All Services
                     </Link>
                   </div>
                 </div>
               </div>
-            ) : null}
+            )}
           </div>
         </section>
       )}
 
-      {/* 03 / SELECTED WORK */}
+      {/* SHEET 04 // SELECTED WORK ARCHIVE */}
       {vis.featuredProjects !== false && (
         <section className="border-b border-[#1E2229] bg-[#060607]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 space-y-12">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1E2229] pb-6">
               <div>
                 <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF3D]">
-                  03 / SELECTED WORK
+                  SHEET 04 // SELECTED WORK ARCHIVE
                 </div>
                 <h2 className="mt-2 font-display text-3xl sm:text-5xl font-bold">
-                  Case Studies &amp; Studio Builds
+                  Case Studies &amp; Production Builds
                 </h2>
               </div>
               <Link
                 to="/work"
                 className="vyora-btn-secondary px-5 py-2.5 text-[11px] self-start sm:self-auto"
               >
-                Explore Portfolio <ArrowRight className="h-3.5 w-3.5" />
+                Open Full Archive <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
@@ -898,7 +861,7 @@ export const HomePage: React.FC = () => {
                   <Link
                     key={project.id}
                     to={`/work/${project.slug}`}
-                    className="group rounded-lg border border-[#1E2229] bg-[#0D0F12] overflow-hidden flex flex-col justify-between transition-colors hover:border-[#C5FF3D]"
+                    className="group rounded border border-[#1E2229] bg-[#0D0F12] overflow-hidden flex flex-col justify-between transition-colors hover:border-[#C5FF3D]"
                   >
                     <div className="aspect-[16/10] bg-gradient-to-br from-[#161920] via-[#0D0F12] to-[#060607] relative overflow-hidden p-5 flex flex-col justify-between border-b border-[#1E2229]">
                       {project.coverImageUrl ? (
@@ -915,10 +878,10 @@ export const HomePage: React.FC = () => {
                         <span className="rounded border border-[#262B34] bg-[#060607]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-[#C5FF3D]">
                           {project.category}
                         </span>
-                        <span className="font-mono text-xs text-[#94969C]">0{idx + 1}</span>
+                        <span className="font-mono text-xs text-[#94969C]">PRJ-0{idx + 1}</span>
                       </div>
                       <div className="relative z-10 font-mono text-[11px] uppercase tracking-widest text-[#94969C]">
-                        {project.timelineLabel || 'Flagship Release'}
+                        {project.timelineLabel || 'Production Release'}
                       </div>
                     </div>
                     <div className="p-6 space-y-3">
@@ -945,20 +908,20 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* 04 / TRANSPARENT PRICING LEDGER */}
+      {/* SHEET 05 // ESTIMATE & INVESTMENT MATRIX */}
       {vis.pricing !== false && (
         <section className="border-b border-[#1E2229] bg-[#0A0B0E]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 space-y-10">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#1E2229] pb-6">
               <div>
                 <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF3D]">
-                  04 / PROJECT INVESTMENT
+                  SHEET 05 // PROJECT INVESTMENT LEDGER
                 </div>
                 <h2 className="mt-2 font-display text-3xl sm:text-5xl font-bold">
-                  Transparent Starting Plans
+                  Transparent Starting Rates
                 </h2>
                 <p className="mt-2 text-sm sm:text-base text-[#94969C] max-w-xl">
-                  Switch between Websites &amp; Apps or Video Editing, and view rates in INR or USD.
+                  Toggle Websites &amp; Apps vs Video Editing, and view estimates in INR ₹ or USD $.
                 </p>
               </div>
 
@@ -1016,10 +979,10 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="grid md:grid-cols-3 gap-6">
-              {pricingTiers.map((tier) => (
+              {pricingTiers.map((tier, idx) => (
                 <div
                   key={tier.id}
-                  className={`rounded-lg border p-6 sm:p-8 flex flex-col justify-between transition-colors ${
+                  className={`rounded border p-6 sm:p-8 flex flex-col justify-between transition-colors ${
                     tier.highlighted
                       ? 'border-[#C5FF3D] bg-[#0F130B] border-t-4 border-t-[#C5FF3D]'
                       : 'border-[#1E2229] bg-[#0D0F12]'
@@ -1027,8 +990,8 @@ export const HomePage: React.FC = () => {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#94969C]">
-                        {tier.timeline}
+                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#94969C]">
+                        TIER 0{idx + 1} · {tier.timeline}
                       </span>
                       {tier.badge && (
                         <span className="rounded-sm bg-[#C5FF3D] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#060607]">
@@ -1044,7 +1007,7 @@ export const HomePage: React.FC = () => {
 
                     <div className="mt-6 pb-6 border-b border-[#1E2229]">
                       <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#94969C]">
-                        Starting From
+                        Starting Estimate
                       </div>
                       <div className="mt-1 font-display text-4xl font-bold text-[#C5FF3D]">
                         {currency === 'INR' ? tier.inrPrice : tier.usdPrice}
@@ -1079,16 +1042,16 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* 05 / HOW WE WORK (5-STEP ARCHITECTURAL RAIL) */}
+      {/* SHEET 06 // EXECUTION BLUEPRINT + WHY VYORA */}
       {vis.approach !== false && approachSteps.length > 0 && (
         <section className="border-b border-[#1E2229] bg-[#060607]">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 space-y-10">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 space-y-12">
             <div className="max-w-3xl space-y-2">
               <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF3D]">
-                05 / EXECUTION TIMELINE
+                SHEET 06 // DELIVERY SEQUENCE &amp; STANDARDS
               </div>
               <h2 className="font-display text-3xl sm:text-5xl font-bold">
-                How We Deliver From Brief to Launch
+                From First Brief to Production Launch
               </h2>
             </div>
 
@@ -1118,7 +1081,7 @@ export const HomePage: React.FC = () => {
             </div>
 
             {approachSteps[activeApproachIdx] && (
-              <div className="rounded-lg border border-[#1E2229] bg-[#0D0F12] p-6 sm:p-8 grid lg:grid-cols-12 gap-6 items-center">
+              <div className="rounded border border-[#1E2229] bg-[#0D0F12] p-6 sm:p-8 grid lg:grid-cols-12 gap-6 items-center">
                 <div className="lg:col-span-8 space-y-2">
                   <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#C5FF3D]">
                     PHASE {approachSteps[activeApproachIdx].step} ·{' '}
@@ -1133,7 +1096,7 @@ export const HomePage: React.FC = () => {
                 </div>
                 <div className="lg:col-span-4 rounded border border-[#1E2229] bg-[#060607] p-5 space-y-1.5">
                   <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#94969C]">
-                    Output Milestone
+                    Verified Output
                   </div>
                   <div className="font-display text-lg font-semibold text-[#C5FF3D]">
                     {approachSteps[activeApproachIdx].deliverable}
@@ -1141,58 +1104,42 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
             )}
-          </div>
-        </section>
-      )}
 
-      {/* 06 / WHY VYORA STUDIO */}
-      {vis.whyVyora !== false && whyPillars.length > 0 && (
-        <section className="border-b border-[#1E2229] bg-[#0A0B0E]">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 space-y-10">
-            <div className="max-w-3xl space-y-2">
-              <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF3D]">
-                06 / STUDIO ADVANTAGE
+            {vis.whyVyora !== false && whyPillars.length > 0 && (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-5 border border-[#1E2229] divide-y sm:divide-y-0 sm:divide-x divide-[#1E2229] bg-[#0A0B0E]">
+                {whyPillars.map((pillar) => (
+                  <div key={pillar.code} className="p-6 space-y-2.5">
+                    <div className="font-mono text-xs text-[#C5FF3D]">{pillar.code}</div>
+                    <h3 className="font-display text-base font-semibold text-[#F2F2ED]">
+                      {pillar.title}
+                    </h3>
+                    <p className="text-xs text-[#94969C] leading-relaxed">{pillar.description}</p>
+                  </div>
+                ))}
               </div>
-              <h2 className="font-display text-3xl sm:text-5xl font-bold">
-                Built Like an Engineering Team
-              </h2>
-            </div>
-
-            <div className="grid sm:grid-cols-2 lg:grid-cols-5 border border-[#1E2229] divide-y sm:divide-y-0 sm:divide-x divide-[#1E2229] bg-[#0D0F12]">
-              {whyPillars.map((pillar) => (
-                <div key={pillar.code} className="p-6 space-y-3">
-                  <div className="font-mono text-xs text-[#C5FF3D]">{pillar.code}</div>
-                  <h3 className="font-display text-lg font-semibold text-[#F2F2ED]">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#94969C] leading-relaxed">
-                    {pillar.description}
-                  </p>
-                </div>
-              ))}
-            </div>
+            )}
           </div>
         </section>
       )}
 
-      {/* 07 / TEAM PREVIEW */}
+      {/* SHEET 07 // COLLECTIVE & INITIATION */}
       {vis.teamPreview !== false && team.length > 0 && (
-        <section className="border-b border-[#1E2229] bg-[#060607]">
+        <section className="border-b border-[#1E2229] bg-[#0A0B0E]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1E2229] pb-6">
               <div>
                 <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#C5FF3D]">
-                  07 / STUDIO COLLECTIVE
+                  SHEET 07 // STUDIO COLLECTIVE
                 </div>
                 <h2 className="mt-2 font-display text-3xl sm:text-5xl font-bold">
-                  People Behind the Craft
+                  Team &amp; Discipline Leads
                 </h2>
               </div>
               <Link
                 to="/team"
                 className="vyora-btn-secondary px-5 py-2.5 text-[11px] self-start sm:self-auto"
               >
-                Meet the Team <ArrowRight className="h-3.5 w-3.5" />
+                Explore Team <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
@@ -1200,7 +1147,7 @@ export const HomePage: React.FC = () => {
               {team.slice(0, 3).map((member) => (
                 <div
                   key={member.id}
-                  className="rounded-lg border border-[#1E2229] bg-[#0D0F12] p-6 space-y-3"
+                  className="rounded border border-[#1E2229] bg-[#0D0F12] p-6 space-y-3"
                 >
                   <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C5FF3D]">
                     {member.department || 'VYORA Practice'}
@@ -1215,11 +1162,11 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* 08 / FINAL ARCHITECTURAL CTA */}
+      {/* FINAL ARCHITECTURAL BRIEF DISPATCH */}
       {vis.ctaBanner !== false && (
         <section>
           <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24">
-            <div className="rounded-lg border border-[#C5FF3D]/40 bg-gradient-to-br from-[#12160C] via-[#0D0F12] to-[#060607] p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+            <div className="vyora-crosshair relative rounded border border-[#C5FF3D]/45 bg-gradient-to-br from-[#12160C] via-[#0D0F12] to-[#060607] p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
               <div className="space-y-3 max-w-2xl">
                 <div className="font-mono text-xs uppercase tracking-[0.24em] text-[#C5FF3D]">
                   {content.ctaBanner.eyebrow}
@@ -1239,10 +1186,7 @@ export const HomePage: React.FC = () => {
                   {content.ctaBanner.buttonLabel}
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
-                <Link
-                  to="/contact"
-                  className="vyora-btn-secondary px-7 py-4 text-xs"
-                >
+                <Link to="/contact" className="vyora-btn-secondary px-7 py-4 text-xs">
                   Contact Studio
                 </Link>
               </div>

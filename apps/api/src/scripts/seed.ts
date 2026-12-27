@@ -147,37 +147,32 @@ const SYSTEM_ROLES_SEED: Array<{
 ];
 
 const DEFAULT_HOME_CONTENT = {
-  layoutVersion: 'v2',
+  layoutVersion: 'v3',
   hero: {
-    eyebrow: 'VYORA® · WEBSITES · APPS · VIDEO · EST. 2026',
-    headlineLine1: 'We Build Websites, Apps & Visuals',
-    headlineLine2: 'That Make Brands',
-    headlineAccent: 'Stand Out.',
+    eyebrow: 'VYORA® · INDEPENDENT DIGITAL CREATIVE STUDIO · EST. 2026',
+    headlineLine1: "WE DON'T JUST BUILD SCREENS.",
+    headlineLine2: 'WE MAKE IDEAS',
+    headlineAccent: 'MATTER.',
     tagline: 'MAKE IDEAS MATTER.',
     subheadline:
-      'VYORA Studio crafts modern & 3D websites, full-stack web & mobile applications, and high-retention video edits — engineered cleanly so your business looks sharp and converts.',
+      'Modern & 3D Websites, Scalable Web & Mobile Apps, and High-Retention Video Editing — engineered in one multidisciplinary creative studio.',
     primaryCtaLabel: 'Start a Project',
     primaryCtaTo: '/project-inquiry',
-    secondaryCtaLabel: 'Explore Our Work',
+    secondaryCtaLabel: 'Explore Selected Work',
     secondaryCtaTo: '/work',
     tertiaryCtaLabel: 'Join Our Team',
     tertiaryCtaTo: '/join-studio',
-    craftPillars: [
-      { code: '01', label: 'WEBSITE DEVELOPMENT', title: 'Modern, 3D & Full-Stack Sites' },
-      { code: '02', label: 'APP DEVELOPMENT', title: 'Web Apps, SaaS & Mobile Products' },
-      { code: '03', label: 'VIDEO EDITING', title: 'Reels, Launches & Motion Graphics' },
-    ],
   },
   intro: {
-    label: '01 / WHO WE ARE',
-    heading: 'One studio uniting web engineering, app development, and cinematic video.',
-    body: 'Most founders have to juggle three separate freelancers for their website, app, and launch videos. VYORA Studio brings modern web design, production software engineering, and crisp post-production together under one accountable team.',
+    label: 'SHEET 02 // STUDIO INDEX',
+    heading: 'Engineering digital realities across code, space, and motion.',
+    body: 'Instead of hiring three disconnected freelancers, VYORA Studio gives you one blueprint-driven team uniting modern & 3D websites, full-stack applications, and crisp video editing.',
   },
   stats: [
-    { label: 'Core Studio Pillars', value: '03', visible: true },
-    { label: 'Custom Code & Craft', value: '100%', visible: true },
+    { label: 'Structural Layers', value: '03', visible: true },
+    { label: 'Custom Engineered', value: '100%', visible: true },
     { label: 'Inquiry Response', value: '<24h', visible: true },
-    { label: 'Founded & Active', value: '2026', visible: true },
+    { label: 'Studio Est.', value: '2026', visible: true },
   ],
   sectionsVisibility: {
     hero: true,
@@ -204,9 +199,9 @@ const DEFAULT_HOME_CONTENT = {
     'ctaBanner',
   ],
   ctaBanner: {
-    eyebrow: 'READY TO LAUNCH?',
+    eyebrow: 'DWG NO. VYR-2026-07 // INITIATE BUILD',
     heading: 'MAKE IDEAS MATTER.',
-    body: 'Need a modern or 3D website, a custom web/mobile app, or sharp video editing? Tell us what you want to build and we will reply with a clear scope and quote.',
+    body: 'Ready to launch a flagship website, full-stack application, or sharp video campaign? Submit your brief and receive an actionable roadmap.',
     buttonLabel: 'Submit Project Inquiry',
     buttonTo: '/project-inquiry',
   },
@@ -427,7 +422,10 @@ export async function runSeed() {
       } else if (page.slug === 'home') {
         const pub = existing.publishedPayload as Record<string, any> | null;
         const hero = (pub?.hero || {}) as Record<string, any>;
-        if (hero.headlineLine1 === 'DESIGNING FUTURES' && !pub?.layoutVersion) {
+        const isOldSeed =
+          (hero.headlineLine1 === 'DESIGNING FUTURES' && !pub?.layoutVersion) ||
+          (hero.headlineLine1 === 'We Build Websites, Apps & Visuals' && pub?.layoutVersion === 'v2');
+        if (isOldSeed) {
           await prisma.sitePageContent.update({
             where: { slug: 'home' },
             data: {
