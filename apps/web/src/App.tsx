@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { StudioProvider } from './context/StudioContext';
 import { AuthProvider } from './context/AuthContext';
 import { CustomCursor } from './components/motion/CustomCursor';
+import { VyoraBootSequence } from './components/motion/VyoraBootSequence';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { AdminLayout, ProtectedAdminRoute } from './components/layout/AdminLayout';
 
@@ -49,6 +50,7 @@ export function App() {
     <StudioProvider>
       <AuthProvider>
         <BrowserRouter>
+          <VyoraBootSequence />
           <CustomCursor />
           <Suspense fallback={<RouteFallback />}>
             <Routes>

@@ -1,11 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 export const CustomCursor: React.FC = () => {
   const { pathname } = useLocation();
   const [enabled, setEnabled] = useState(false);
-  const [pos, setPos] = useState({ x: -100, y: -100 });
-  const [active, setActive] = useState(false);
+  const [label, setLabel] = useState<string>('');
+  const [isInteractive, setIsInteractive] = useState(false);
+
+  const reticleRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (pathname.startsWith('/admin')) {
@@ -20,34 +23,74 @@ export const CustomCursor: React.FC = () => {
     }
     setEnabled(true);
 
-    const onMove = (e: MouseEvent) => {
-      setPos({ x: e.clientX, y: e.clientY });
-      const target = e.target as HTMLElement | null;
-      const interactive = target?.closest('a, button, [data-cursor="interactive"]');
-      setActive(Boolean(interactive));
+    let targetX = -120;
+    let targetY = -120;
+    let currentX = -120;
+    let currentY = -120;
+    let rafId = 0;
+
+    const tick = () => {
+      currentX += (targetX - currentX) * 0.22;
+      currentY += (targetY - currentY) * 0.22;
+
+      if (reticleRef.current) {
+        reticleRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+      }
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+      }
+      rafId = requestAnimationFrame(tick);
     };
 
+    const onMove = (e: MouseEvent) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      const el = e.target as HTMLElement | null;
+      const interactiveEl = el?.closest('a, button, [data-cursor]') as HTMLElement | null;
+      const customText = interactiveEl?.getAttribute('data-cursor-label') || '';
+      setIsInteractive(Boolean(interactiveEl));
+      setLabel(customText);
+    };
+
+    rafId = requestAnimationFrame(tick);
     window.addEventListener('mousemove', onMove, { passive: true });
-    return () => window.removeEventListener('mousemove', onMove);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('mousemove', onMove);
+    };
   }, [pathname]);
 
   if (!enabled) return null;
 
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-50 hidden md:block transition-transform duration-150 ease-out"
-      style={{
-        transform: `translate3d(${pos.x - (active ? 18 : 8)}px, ${pos.y - (active ? 18 : 8)}px, 0)`,
-      }}
-    >
+    <>
       <div
-        className={`rounded-full border transition-all duration-150 ${
-          active
-            ? 'h-9 w-9 border-[#C5FF3D] bg-[#C5FF3D]/15 scale-110'
-            : 'h-4 w-4 border-[#C5FF3D]/80 bg-[#C5FF3D]/60'
-        }`}
-      />
-    </div>
+        ref={dotRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-50 -ml-1 -mt-1 hidden md:block"
+      >
+        <div className="h-2 w-2 bg-[#C5FF3D]" />
+      </div>
+
+      <div
+        ref={reticleRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-50 hidden md:flex items-center justify-center"
+      >
+        <div
+          className={`-ml-5 -mt-5 flex h-10 w-10 items-center justify-center border transition-all duration-150 ${
+            isInteractive
+              ? 'scale-125 border-[#C5FF3D] bg-[#C5FF3D]/10'
+              : 'scale-100 border-[#C5FF3D]/45 bg-transparent'
+          }`}
+        >
+          {label && (
+            <span className="translate-y-7 whitespace-nowrap rounded-sm bg-[#C5FF3D] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest text-[#060607]">
+              {label}
+            </span>
+          )}
+        </div>
+      </div>
+    </>
   );
 };

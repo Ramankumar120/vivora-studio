@@ -542,6 +542,7 @@ export const HomePage: React.FC = () => {
               <div className="vyora-hero-reveal flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-2">
                 <Link
                   to={content.hero.primaryCtaTo || '/project-inquiry'}
+                  data-cursor-label="START BRIEF"
                   className="vyora-btn-primary px-7 py-3.5 text-xs"
                 >
                   {content.hero.primaryCtaLabel}
@@ -549,6 +550,7 @@ export const HomePage: React.FC = () => {
                 </Link>
                 <Link
                   to={content.hero.secondaryCtaTo || '/work'}
+                  data-cursor-label="ARCHIVE"
                   className="vyora-btn-secondary px-7 py-3.5 text-xs"
                 >
                   {content.hero.secondaryCtaLabel}
@@ -556,11 +558,16 @@ export const HomePage: React.FC = () => {
                 </Link>
                 <Link
                   to={content.hero.tertiaryCtaTo || '/join-studio'}
+                  data-cursor-label="TEAM"
                   className="inline-flex items-center justify-center gap-1.5 px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] text-[#94969C] hover:text-[#C5FF3D] transition-colors"
                 >
                   {content.hero.tertiaryCtaLabel || 'Join Our Team'}
                   <ArrowUpRight className="h-3.5 w-3.5 text-[#C5FF3D]" />
                 </Link>
+              </div>
+              <div className="hidden lg:flex items-center gap-2 pt-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#555A63]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C5FF3D]/70" />
+                <span>SPATIAL CORE ACTIVE · MOVE POINTER TO TILT 3D MESH</span>
               </div>
             </div>
           </div>
@@ -861,6 +868,7 @@ export const HomePage: React.FC = () => {
                   <Link
                     key={project.id}
                     to={`/work/${project.slug}`}
+                    data-cursor-label="VIEW CASE"
                     className="group rounded border border-[#1E2229] bg-[#0D0F12] overflow-hidden flex flex-col justify-between transition-colors hover:border-[#C5FF3D]"
                   >
                     <div className="aspect-[16/10] bg-gradient-to-br from-[#161920] via-[#0D0F12] to-[#060607] relative overflow-hidden p-5 flex flex-col justify-between border-b border-[#1E2229]">
