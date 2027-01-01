@@ -20,6 +20,7 @@ const CareerDetailPage = lazy(() => import('./pages/public/CareerDetailPage').th
 const ProjectInquiryPage = lazy(() => import('./pages/public/ProjectInquiryPage').then((m) => ({ default: m.ProjectInquiryPage })));
 const ContactPage = lazy(() => import('./pages/public/ContactPage').then((m) => ({ default: m.ContactPage })));
 const LegalPage = lazy(() => import('./pages/public/LegalPage').then((m) => ({ default: m.LegalPage })));
+const VioletDemoPage = lazy(() => import('./pages/public/VioletDemoPage').then((m) => ({ default: m.VioletDemoPage })));
 
 // Admin Pages
 const AdminEntryPage = lazy(() => import('./pages/admin/AdminEntryPage').then((m) => ({ default: m.AdminEntryPage })));
@@ -70,6 +71,9 @@ export function App() {
                 <Route path="/privacy" element={<LegalPage slug="privacy" />} />
                 <Route path="/terms" element={<LegalPage slug="terms" />} />
               </Route>
+
+              {/* Cosmic Violet Theme Preview Route */}
+              <Route path="/demo" element={<VioletDemoPage />} />
 
               {/* Admin Entry & Access Denied */}
               <Route path="/admin" element={<AdminEntryPage />} />
